@@ -1,0 +1,64 @@
+# EnergiCore Phase 3 Weather Configuration
+
+weather:
+  enabled: true
+  provider: "open_meteo"
+
+  location:
+    location_id: "primary_system_location"
+    # Kept unset because UCI ElectricityLoadDiagrams20112014 consumers are anonymized
+    # (Portugal, exact cities/coordinates undisclosed). Set only with user-approved proxy.
+    latitude: null
+    longitude: null
+    timezone: null
+    elevation_m: null
+    provenance: "UCI ElectricityLoadDiagrams20112014 (Portugal, anonymized consumers)"
+    confidence: "unknown"
+
+  endpoints:
+    forecast: "https://api.open-meteo.com/v1/forecast"
+    historical_weather: "https://archive-api.open-meteo.com/v1/archive"
+    historical_forecast: "https://historical-forecast-api.open-meteo.com/v1/forecast"
+
+  data_products:
+    historical_weather: true
+    historical_forecast: true
+    live_forecast: true
+
+  variables:
+    - temperature_2m
+    - relative_humidity_2m
+    - apparent_temperature
+    - dew_point_2m
+    - precipitation
+    - rain
+    - cloud_cover
+    - wind_speed_10m
+    - wind_direction_10m
+    - wind_gusts_10m
+    - shortwave_radiation
+    - direct_radiation
+    - diffuse_radiation
+
+  derived_features:
+    cooling_degree_hours: true
+    heating_degree_hours: true
+    temperature_change: true
+    weather_anomalies: true
+
+  degree_days:
+    cooling_base_temperature_c: 22.0
+    heating_base_temperature_c: 18.0
+
+  request:
+    timeout_seconds: 30
+    max_retries: 3
+    backoff_seconds: 2.0
+
+  storage:
+    raw_path: "data/external/weather/raw"
+    processed_path: "data/external/weather/processed"
+    metadata_path: "data/external/weather/metadata"
+    cache_path: "data/external/weather/cache"
+
+  attribution: "Weather data by Open-Meteo.com (https://open-meteo.com/) — CC BY 4.0"

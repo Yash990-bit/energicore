@@ -1,0 +1,5 @@
+{
+  "experiment": "oracle",
+  "status": "BLOCKED",
+  "reason": "Weather location 'primary_system_location' has unset coordinates (latitude=None, longitude=None). Configure a verified or user-approved proxy location before requesting weather data."
+}
