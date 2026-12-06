@@ -1,0 +1,45 @@
+name: EnergiCore CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Validate YAML, JSON, and Docker configs
+        run: |
+          python -c "
+          import json, yaml
+          for yf in [
+              'configs/data_config.yaml',
+              'configs/forecasting_config.yaml',
+              'configs/operations_config.yaml',
+              'configs/operations_production.yaml',
+              'configs/uncertainty_config.yaml',
+              'configs/observability_config.yaml',
+              'configs/monitoring_config.yaml',
+              'configs/deployment_config.yaml',
+              'configs/external_datasets.yaml',
+              'docker-compose.yml',
+              'monitoring/prometheus/prometheus.yml',
+          ]:
+              yaml.safe_load(open(yf, encoding='utf-8'))
+          json.load(open('monitoring/grafana/dashboards/energicore_overview.json', encoding='utf-8'))
+          print('CONFIG_VALIDATION_PASS')
+          "
+      - name: Run Phase 1-8 regression suite
+        run: pytest --cov=energicore --cov-report=term-missing
+      - name: Check git diff whitespace hygiene
+        run: git diff --check

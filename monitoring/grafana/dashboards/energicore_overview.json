@@ -2,7 +2,7 @@
   "title": "EnergiCore — Production Observability & Forecasting Reliability",
   "uid": "energicore-overview",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "15s",
   "panels": [
     {
@@ -32,6 +32,37 @@
       "title": "Mean Prediction Interval Width (kWh)",
       "gridPos": {"x": 0, "y": 4, "w": 6, "h": 4},
       "targets": [{"expr": "energicore_uncertainty_mean_interval_width_kwh", "refId": "A"}]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Data Freshness (Hours Since Latest Observation)",
+      "gridPos": {"x": 0, "y": 8, "w": 6, "h": 4},
+      "targets": [{"expr": "energicore_data_freshness_hours", "refId": "A"}]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Active Forecast Runs",
+      "gridPos": {"x": 6, "y": 8, "w": 6, "h": 4},
+      "targets": [{"expr": "energicore_active_forecast_runs", "refId": "A"}]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Ingestion Outcomes by Status",
+      "gridPos": {"x": 12, "y": 8, "w": 6, "h": 6},
+      "targets": [{"expr": "sum by (status) (rate(energicore_ingestion_events_total[5m]))", "refId": "A"}]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Fallback, Safe-Failure & Drift Events",
+      "gridPos": {"x": 18, "y": 8, "w": 6, "h": 6},
+      "targets": [
+        {"expr": "sum by (status) (increase(energicore_fallback_events_total[1h]))", "refId": "A"},
+        {"expr": "sum by (severity) (increase(energicore_drift_events_total[1h]))", "refId": "B"}
+      ]
     }
   ]
 }

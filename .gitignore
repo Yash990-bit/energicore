@@ -52,6 +52,8 @@ data/processed/*
 data/predictions/*
 data/external/*
 !data/external/.gitkeep
+data/operations/*
+!data/operations/.gitkeep
 models/trained/*
 
 # Logs

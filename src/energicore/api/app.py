@@ -11,6 +11,14 @@ from typing import Any
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Response
 
+from energicore.api.schemas import (
+    DecisionReviewCreateRequest,
+    ForecastRunRequest,
+    IngestionRequest,
+    ModelPromoteRequest,
+    ModelRegisterRequest,
+    OperatorActionRequest,
+)
 from energicore.config.settings import get_project_root
 from energicore.features.feature_pipeline import FeatureConfig
 from energicore.forecasting.forecasting_pipeline import load_forecasting_config
@@ -347,6 +355,271 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
     @app.get("/validation/peak-performance")
     def validation_peak_performance() -> dict[str, Any]:
         return _load_phase7_report("peak_evaluation.json")
+
+    # ---- Phase 8 Operational Endpoints (Read/Write separated, typed Pydantic schemas) ----
+
+    def _ops_dir() -> Path:
+        return root / "data" / "operations"
+
+    from energicore.forecasting.moving_average import MovingAverageForecaster
+    from energicore.forecasting.naive import NaiveForecaster
+    from energicore.forecasting.seasonal_naive import SeasonalNaiveForecaster
+    from energicore.operations.decision_review import DecisionReviewStore, OperatorAction
+    from energicore.operations.drift_monitor import DriftEventStore
+    from energicore.operations.fallback_policy import FallbackPolicyManager
+    from energicore.operations.ingestion import ingest_demand_dataframe, read_ingestion_ledger
+    from energicore.operations.model_registry import ModelRegistryStore, ModelStatus
+    from energicore.operations.orchestration import DuplicateRunError, ForecastOrchestrator
+
+    @app.post("/ops/ingestion/validate")
+    def ops_ingestion_validate(payload: IngestionRequest) -> dict[str, Any]:
+        ops_dir = _ops_dir()
+        raw_df = pd.DataFrame(payload.records)
+        _, report = ingest_demand_dataframe(
+            raw_df=raw_df,
+            dataset_id=payload.dataset_id,
+            series_id=payload.series_id,
+            source=payload.source,
+            timestamp_col="timestamp",
+            value_col="demand",
+            unit=payload.unit,
+            expected_unit=payload.expected_unit,
+            max_staleness_hours=payload.max_staleness_hours,
+            ledger_path=ops_dir / "ingestion_ledger.json",
+        )
+        metrics.ingestion_events_total.labels(dataset=payload.dataset_id, status=report.status).inc()
+        if report.data_freshness_hours is not None:
+            metrics.data_freshness_hours.labels(dataset=payload.dataset_id).set(report.data_freshness_hours)
+        return report.to_dict()
+
+    @app.get("/ops/ingestion/status")
+    def ops_ingestion_status(limit: int = Query(default=20, ge=1, le=200), offset: int = Query(default=0, ge=0)) -> dict[str, Any]:
+        ledger = read_ingestion_ledger(_ops_dir() / "ingestion_ledger.json")
+        items = list(reversed(ledger))
+        return {"total": len(items), "limit": limit, "offset": offset, "items": items[offset : offset + limit]}
+
+    @app.post("/ops/forecasts/run")
+    def ops_forecast_run(payload: ForecastRunRequest) -> dict[str, Any]:
+        ops_dir = _ops_dir()
+        orch = ForecastOrchestrator(state_dir=ops_dir, project_root=root)
+        fb_mgr = FallbackPolicyManager(
+            policy_name="validated_hierarchy_v1",
+            preferred_models=["seasonal_naive_24h", "seasonal_naive_168h", "moving_average_24h", "naive"],
+            events_path=ops_dir / "fallback_events.json",
+        )
+        df = pd.DataFrame(payload.records)
+        if "timestamp" not in df.columns or "demand" not in df.columns:
+            raise HTTPException(status_code=400, detail="Records must contain 'timestamp' and 'demand'.")
+        df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True).dt.tz_convert(None)
+        origin_ts = pd.Timestamp(payload.forecast_origin)
+        if origin_ts.tzinfo is not None:
+            origin_ts = origin_ts.tz_convert(None)
+
+        try:
+            run_rec = orch.queue_run(
+                dataset_id=payload.dataset_id,
+                model_id=payload.model_id,
+                model_version="1.0.0",
+                data_snapshot_id=f"api_{len(df)}",
+                forecast_origin=payload.forecast_origin,
+                horizon=payload.horizon,
+                config={"horizon": payload.horizon, "unit": payload.unit},
+                trigger_mode=payload.trigger_mode,
+            )
+        except DuplicateRunError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+        factories = {
+            "naive": lambda: NaiveForecaster(target_unit=payload.unit),
+            "seasonal_naive_24h": lambda: SeasonalNaiveForecaster(season_length=24, target_unit=payload.unit),
+            "seasonal_naive_168h": lambda: SeasonalNaiveForecaster(season_length=168, target_unit=payload.unit),
+            "moving_average_24h": lambda: MovingAverageForecaster(window=24, target_unit=payload.unit),
+        }
+        if payload.model_id not in factories:
+            orch.cancel_run(run_rec.run_id, reason=f"Unsupported synchronous API model: {payload.model_id}")
+            raise HTTPException(status_code=400, detail=f"Unsupported API model_id: {payload.model_id!r}.")
+
+        metrics.active_forecast_runs.inc()
+        orch.mark_running(run_rec.run_id)
+        t_run = time.perf_counter()
+        try:
+            fb_res = fb_mgr.execute_with_fallback(
+                run_id=run_rec.run_id,
+                primary_model_id=payload.model_id,
+                model_factories=factories,
+                history_df=df,
+                origin_timestamp=origin_ts,
+                horizon=payload.horizon,
+                timestamp_column="timestamp",
+                target_column="demand",
+            )
+            if fb_res["fallback_event"] is not None:
+                metrics.fallback_events_total.labels(
+                    original_model=payload.model_id,
+                    status=fb_res["fallback_event"]["status"],
+                ).inc()
+            if fb_res["status"] == "SAFE_FAILURE":
+                run_done = orch.mark_failed(
+                    run_rec.run_id,
+                    reason=fb_res["fallback_event"]["failure_reason"],
+                    duration_seconds=time.perf_counter() - t_run,
+                )
+                raise HTTPException(
+                    status_code=503,
+                    detail={"status": "SAFE_FAILURE", "run": run_done.to_dict(), "fallback_event": fb_res["fallback_event"]},
+                )
+
+            selected = fb_res["selected_model"]
+            fc_df = fb_res["forecast_df"]
+            run_done = orch.complete_with_forecast(
+                run_id=run_rec.run_id,
+                fc_df=fc_df,
+                duration_seconds=time.perf_counter() - t_run,
+                fallback_used=bool(fb_res["fallback_used"]),
+                fallback_model=selected if fb_res["fallback_used"] else None,
+            )
+            return {
+                "run": run_done.to_dict(),
+                "fallback_used": fb_res["fallback_used"],
+                "selected_model": selected,
+                "forecasts": fc_df.assign(
+                    forecast_origin=lambda d: d["forecast_origin"].astype(str),
+                    target_timestamp=lambda d: d["target_timestamp"].astype(str),
+                ).to_dict(orient="records"),
+            }
+        except HTTPException:
+            raise
+        except Exception as exc:
+            orch.mark_failed(run_rec.run_id, reason=f"{type(exc).__name__}: {exc}", duration_seconds=time.perf_counter() - t_run)
+            raise HTTPException(status_code=500, detail="Forecast execution failed safely.") from exc
+        finally:
+            metrics.active_forecast_runs.dec()
+
+    @app.get("/ops/forecasts/runs")
+    def ops_forecast_runs(
+        status: str | None = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        orch = ForecastOrchestrator(state_dir=_ops_dir(), project_root=root)
+        items = orch.list_runs(status=status, limit=limit, offset=offset)
+        return {"limit": limit, "offset": offset, "count": len(items), "items": items}
+
+    @app.get("/ops/forecasts/runs/{run_id}")
+    def ops_forecast_run_detail(run_id: str) -> dict[str, Any]:
+        orch = ForecastOrchestrator(state_dir=_ops_dir(), project_root=root)
+        rec = orch.get_run(run_id)
+        if rec is None:
+            raise HTTPException(status_code=404, detail=f"Run {run_id!r} not found.")
+        return rec
+
+    @app.post("/ops/models/register")
+    def ops_model_register(payload: ModelRegisterRequest) -> dict[str, Any]:
+        reg = ModelRegistryStore(_ops_dir() / "model_registry.json")
+        try:
+            rec = reg.register_model(
+                model_id=payload.model_id,
+                version=payload.version,
+                model_config=payload.model_config_data,
+                training_dataset=payload.training_dataset,
+                dataset_version=payload.dataset_version,
+                trained_at=payload.trained_at,
+                validation_metrics=payload.validation_metrics,
+            )
+            return rec.to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/ops/models/promote")
+    def ops_model_promote(payload: ModelPromoteRequest) -> dict[str, Any]:
+        reg = ModelRegistryStore(_ops_dir() / "model_registry.json")
+        try:
+            rec = reg.promote_model(
+                model_id=payload.model_id,
+                version=payload.version,
+                target_status=ModelStatus(payload.target_status),
+                approved_by=payload.approved_by,
+                validation_evidence=payload.validation_evidence,
+                notes=payload.notes,
+            )
+            return rec.to_dict()
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/ops/models")
+    def ops_models_list(model_id: str | None = Query(default=None), status: str | None = Query(default=None)) -> dict[str, Any]:
+        reg = ModelRegistryStore(_ops_dir() / "model_registry.json")
+        items = reg.list_models(model_id=model_id, status=status)
+        return {"count": len(items), "items": items}
+
+    @app.get("/ops/drift/events")
+    def ops_drift_events(
+        severity: str | None = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        store = DriftEventStore(_ops_dir() / "drift_events.json")
+        items = store.list_events(severity=severity, limit=limit, offset=offset)
+        return {"limit": limit, "offset": offset, "count": len(items), "items": items}
+
+    @app.get("/ops/fallbacks/events")
+    def ops_fallback_events(
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        mgr = FallbackPolicyManager("validated_hierarchy_v1", [], events_path=_ops_dir() / "fallback_events.json")
+        items = mgr.list_events(limit=limit, offset=offset)
+        return {"limit": limit, "offset": offset, "count": len(items), "items": items}
+
+    @app.post("/ops/decisions/review")
+    def ops_decision_create(payload: DecisionReviewCreateRequest) -> dict[str, Any]:
+        store = DecisionReviewStore(_ops_dir() / "decision_reviews.json")
+        try:
+            fc_df = pd.DataFrame(payload.forecasts)
+            rec = store.create_review_item(
+                run_id=payload.run_id,
+                dataset_id=payload.dataset_id,
+                model_id=payload.model_id,
+                forecast_df=fc_df,
+                peak_risk_level=payload.peak_risk_level,
+                calibration_status=payload.calibration_status,
+                empirical_picp=payload.empirical_picp,
+                nominal_coverage=payload.nominal_coverage,
+                extra_warnings=payload.extra_warnings,
+            )
+            metrics.operator_reviews_total.labels(action="CREATED").inc()
+            return rec.to_dict()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/ops/decisions/{review_id}/action")
+    def ops_decision_action(review_id: str, payload: OperatorActionRequest) -> dict[str, Any]:
+        store = DecisionReviewStore(_ops_dir() / "decision_reviews.json")
+        try:
+            rec = store.record_operator_action(
+                review_id=review_id,
+                operator_id=payload.operator_id,
+                action=OperatorAction(payload.action),
+                notes=payload.notes,
+            )
+            metrics.operator_reviews_total.labels(action=payload.action).inc()
+            return rec.to_dict()
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/ops/decisions/history")
+    def ops_decision_history(
+        status: str | None = Query(default=None),
+        limit: int = Query(default=50, ge=1, le=200),
+        offset: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        store = DecisionReviewStore(_ops_dir() / "decision_reviews.json")
+        items = store.list_reviews(status=status, limit=limit, offset=offset)
+        return {"limit": limit, "offset": offset, "count": len(items), "items": items}
 
     return app
 

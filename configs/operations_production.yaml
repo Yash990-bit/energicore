@@ -1,0 +1,34 @@
+# EnergiCore Phase 8 Production Operations Configuration
+
+production_operations:
+  state_dir: "data/operations"
+
+  ingestion:
+    expected_frequency: "1h"
+    max_staleness_hours: 2.0
+    allow_imputation: false
+    allow_negative_demand: false
+
+  orchestration:
+    default_horizon: 24
+    lock_timeout_seconds: 300
+
+  model_registry:
+    require_human_approval_for_promotion: true
+    require_validation_evidence: true
+
+  fallback_policy:
+    policy_name: "validated_hierarchy_v1"
+    preferred_models:
+      - "lightgbm_direct"
+      - "seasonal_naive_24h"
+      - "seasonal_naive_168h"
+    reject_nonfinite_predictions: true
+
+  drift_monitoring:
+    psi_bins: 10
+    warning_psi: 0.10
+    drift_psi: 0.25
+    critical_psi: 0.50
+    ks_alpha: 0.01
+    min_samples: 30

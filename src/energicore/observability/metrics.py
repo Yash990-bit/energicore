@@ -86,6 +86,43 @@ class ObservabilityMetrics:
             registry=self.registry,
         )
 
+        # Phase 8 production operational metrics (strictly bounded labels)
+        self.ingestion_events_total = Counter(
+            "energicore_ingestion_events_total",
+            "Production ingestion outcomes by dataset and status",
+            ["dataset", "status"],
+            registry=self.registry,
+        )
+        self.data_freshness_hours = Gauge(
+            "energicore_data_freshness_hours",
+            "Latest data staleness in hours by dataset",
+            ["dataset"],
+            registry=self.registry,
+        )
+        self.active_forecast_runs = Gauge(
+            "energicore_active_forecast_runs",
+            "Currently active (QUEUED/RUNNING) forecast runs",
+            registry=self.registry,
+        )
+        self.fallback_events_total = Counter(
+            "energicore_fallback_events_total",
+            "Forecast fallback and safe-failure events by original model and outcome",
+            ["original_model", "status"],
+            registry=self.registry,
+        )
+        self.drift_events_total = Counter(
+            "energicore_drift_events_total",
+            "Production drift detection events by dataset and severity",
+            ["dataset", "severity"],
+            registry=self.registry,
+        )
+        self.operator_reviews_total = Counter(
+            "energicore_operator_reviews_total",
+            "Human-in-the-loop decision reviews by action",
+            ["action"],
+            registry=self.registry,
+        )
+
     def record_http_request(self, method: str, route: str, status_code: int, duration_s: float) -> None:
         self.http_requests_total.labels(
             method=method, route=route, status_code=str(status_code)
