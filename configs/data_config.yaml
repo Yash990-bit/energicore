@@ -1,0 +1,67 @@
+# EnergiCore Phase 1 Data Pipeline Configuration
+
+dataset:
+  name: "ElectricityLoadDiagrams20112014"
+  source_page: "https://archive.ics.uci.edu/dataset/321/electricityloaddiagrams20112014"
+  download_url: "https://archive.ics.uci.edu/ml/machine-learning-databases/00321/LD2011_2014.txt.zip"
+  archive_filename: "LD2011_2014.txt.zip"
+  extracted_filename: "LD2011_2014.txt"
+  license: "CC BY 4.0"
+  expected_consumers: 370
+  expected_frequency: "15min"
+  documented_unit: "kW"
+  # File format verified from UCI specification & file inspection:
+  # semicolon-separated, decimal comma, first column is timestamp
+  delimiter: ";"
+  decimal: ","
+  timestamp_column: "timestamp"
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+  data_quality_dir: "reports/data_quality"
+  dataset_summary_dir: "reports/dataset_summary"
+
+download:
+  timeout_seconds: 60
+  chunk_size_bytes: 1048576  # 1 MB
+  min_expected_bytes: 10000000  # 10 MB sanity floor for full UCI archive
+
+ingestion:
+  timezone: "Europe/Lisbon"  # UCI dataset originates from Portugal; DST transitions checked explicitly
+  parse_dates: true
+
+cleaning:
+  # Retain missing values as NaN and preserve missingness flags; never invent observations
+  missing_data_policy: "preserve_with_flags"
+  handle_infinities: "replace_with_nan"
+  flag_leading_zeros: true
+  outlier_detection:
+    enabled: true
+    iqr_multiplier: 3.0
+    rolling_window_steps: 96  # 24 hours at 15-min frequency
+    rolling_z_threshold: 5.0
+
+aggregation:
+  target_frequency: "1h"
+  expected_obs_per_hour: 4
+  # Values are in kW (average power over each 15-min interval).
+  # Hourly mean kW == hourly energy kWh (since sum(kW / 4) == mean(kW) when 4 intervals are present).
+  method: "mean"
+  output_unit: "kWh"
+  min_obs_for_complete: 4
+  save_wide_format: false
+  output_format: "parquet"
+
+splitting:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  # Chronological split by timestamp across all consumers
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"

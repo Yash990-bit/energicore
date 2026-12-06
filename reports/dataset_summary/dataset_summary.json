@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-12-06T13:38:38.120734+00:00",
+  "dataset_source": "https://archive.ics.uci.edu/dataset/321/electricityloaddiagrams20112014",
+  "download_url": "https://archive.ics.uci.edu/ml/machine-learning-databases/00321/LD2011_2014.txt.zip",
+  "license": "CC BY 4.0",
+  "retrieval_timestamp": "skipped_existing_local",
+  "archive_filename": "LD2011_2014.txt.zip",
+  "archive_size_bytes": 261335609,
+  "sha256_checksum": "f6c4d0e0df12ecdb9ea008dd6eef3518adb52c559d04a9bac2e1b81dcfc8d4e1",
+  "raw_schema": {
+    "file_path": "/Users/yashraghubanshi/Desktop/energicore/data/interim/LD2011_2014.txt",
+    "row_count": 140256,
+    "column_count": 371,
+    "consumer_count": 370,
+    "timestamp_column": "timestamp",
+    "sample_consumer_ids": [
+      "MT_001",
+      "MT_002",
+      "MT_003",
+      "MT_004",
+      "MT_005",
+      "MT_006",
+      "MT_007",
+      "MT_008",
+      "MT_009",
+      "MT_010"
+    ],
+    "datetime_min": "2011-01-01T00:15:00",
+    "datetime_max": "2015-01-01T00:00:00",
+    "inferred_frequency": "15min",
+    "dtypes": {
+      "float64": 370,
+      "datetime64[ns]": 1
+    },
+    "total_missing_values": 0,
+    "duplicate_timestamp_count": 0,
+    "duplicate_column_count": 0,
+    "documented_unit": "kW",
+    "delimiter": ";",
+    "decimal": ",",
+    "memory_usage_mb": 397.0
+  },
+  "processed_aggregation": {
+    "total_hours": 35064,
+    "total_consumers": 370,
+    "total_tidy_rows": 12973680,
+    "complete_windows": 12973680,
+    "incomplete_windows": 0,
+    "missing_windows": 0,
+    "quality_flag_counts": {
+      "VALID": 10470147,
+      "NOT_YET_ACTIVE": 2489561,
+      "OUTLIER_FLAGGED": 13972
+    },
+    "method": "mean",
+    "interval_convention": "ending",
+    "expected_obs_per_hour": 4,
+    "datetime_min": "2011-01-01T00:00:00",
+    "datetime_max": "2014-12-31T23:00:00"
+  },
+  "splits": {
+    "train": {
+      "start": "2011-01-01T00:00:00",
+      "end": "2013-10-19T15:00:00",
+      "unique_timestamps": 24544,
+      "rows": 9081280,
+      "actual_ratio": 0.7
+    },
+    "validation": {
+      "start": "2013-10-19T16:00:00",
+      "end": "2014-05-26T19:00:00",
+      "unique_timestamps": 5260,
+      "rows": 1946200,
+      "actual_ratio": 0.15
+    },
+    "test": {
+      "start": "2014-05-26T20:00:00",
+      "end": "2014-12-31T23:00:00",
+      "unique_timestamps": 5260,
+      "rows": 1946200,
+      "actual_ratio": 0.15
+    },
+    "consumer_count": 370,
+    "temporal_leakage_verified": true
+  }
+}

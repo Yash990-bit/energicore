@@ -1,0 +1,25 @@
+{
+  "train": {
+    "start": "2011-01-01T00:00:00",
+    "end": "2013-10-19T15:00:00",
+    "unique_timestamps": 24544,
+    "rows": 9081280,
+    "actual_ratio": 0.7
+  },
+  "validation": {
+    "start": "2013-10-19T16:00:00",
+    "end": "2014-05-26T19:00:00",
+    "unique_timestamps": 5260,
+    "rows": 1946200,
+    "actual_ratio": 0.15
+  },
+  "test": {
+    "start": "2014-05-26T20:00:00",
+    "end": "2014-12-31T23:00:00",
+    "unique_timestamps": 5260,
+    "rows": 1946200,
+    "actual_ratio": 0.15
+  },
+  "consumer_count": 370,
+  "temporal_leakage_verified": true
+}
