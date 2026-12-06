@@ -1,0 +1,302 @@
+{
+  "generated_at": "2026-12-06T20:14:49.229580+00:00",
+  "comparison": [
+    {
+      "model_name": "lightgbm_direct",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.6958,
+      "calibration_error": 0.1042,
+      "mpiw": 19219.9051,
+      "nmpiw": 0.0558,
+      "interval_score": 43373.5088
+    },
+    {
+      "model_name": "lightgbm_direct",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.805,
+      "calibration_error": 0.095,
+      "mpiw": 27167.8987,
+      "nmpiw": 0.0789,
+      "interval_score": 58147.409
+    },
+    {
+      "model_name": "lightgbm_direct",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.8693,
+      "calibration_error": 0.0807,
+      "mpiw": 35969.4428,
+      "nmpiw": 0.1045,
+      "interval_score": 75707.1366
+    },
+    {
+      "model_name": "moving_average_12h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.5837,
+      "calibration_error": 0.2163,
+      "mpiw": 121896.846,
+      "nmpiw": 0.3541,
+      "interval_score": 477444.078
+    },
+    {
+      "model_name": "moving_average_12h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.6039,
+      "calibration_error": 0.2961,
+      "mpiw": 137963.9117,
+      "nmpiw": 0.4008,
+      "interval_score": 795947.1469
+    },
+    {
+      "model_name": "moving_average_12h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.6159,
+      "calibration_error": 0.3341,
+      "mpiw": 149969.6318,
+      "nmpiw": 0.4357,
+      "interval_score": 1393400.1426
+    },
+    {
+      "model_name": "moving_average_168h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.4098,
+      "calibration_error": 0.3902,
+      "mpiw": 124768.4601,
+      "nmpiw": 0.3625,
+      "interval_score": 373311.8446
+    },
+    {
+      "model_name": "moving_average_168h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.5,
+      "calibration_error": 0.4,
+      "mpiw": 141347.3871,
+      "nmpiw": 0.4107,
+      "interval_score": 553681.0028
+    },
+    {
+      "model_name": "moving_average_168h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.5521,
+      "calibration_error": 0.3979,
+      "mpiw": 154656.5539,
+      "nmpiw": 0.4493,
+      "interval_score": 856243.4878
+    },
+    {
+      "model_name": "moving_average_24h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.402,
+      "calibration_error": 0.398,
+      "mpiw": 122532.2338,
+      "nmpiw": 0.356,
+      "interval_score": 373614.4742
+    },
+    {
+      "model_name": "moving_average_24h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.4905,
+      "calibration_error": 0.4095,
+      "mpiw": 138961.1234,
+      "nmpiw": 0.4037,
+      "interval_score": 552401.5376
+    },
+    {
+      "model_name": "moving_average_24h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.543,
+      "calibration_error": 0.407,
+      "mpiw": 152012.8568,
+      "nmpiw": 0.4416,
+      "interval_score": 858246.946
+    },
+    {
+      "model_name": "moving_average_6h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.4463,
+      "calibration_error": 0.3537,
+      "mpiw": 125445.9271,
+      "nmpiw": 0.3645,
+      "interval_score": 534525.1063
+    },
+    {
+      "model_name": "moving_average_6h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.519,
+      "calibration_error": 0.381,
+      "mpiw": 149354.2257,
+      "nmpiw": 0.4339,
+      "interval_score": 857121.5943
+    },
+    {
+      "model_name": "moving_average_6h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.5693,
+      "calibration_error": 0.3807,
+      "mpiw": 166964.8234,
+      "nmpiw": 0.4851,
+      "interval_score": 1431253.9421
+    },
+    {
+      "model_name": "naive",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.4416,
+      "calibration_error": 0.3584,
+      "mpiw": 133765.3786,
+      "nmpiw": 0.3886,
+      "interval_score": 499128.9331
+    },
+    {
+      "model_name": "naive",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.5304,
+      "calibration_error": 0.3696,
+      "mpiw": 163313.5569,
+      "nmpiw": 0.4745,
+      "interval_score": 760677.0025
+    },
+    {
+      "model_name": "naive",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.6043,
+      "calibration_error": 0.3457,
+      "mpiw": 186046.3557,
+      "nmpiw": 0.5405,
+      "interval_score": 1201444.8183
+    },
+    {
+      "model_name": "seasonal_naive_168h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.6176,
+      "calibration_error": 0.1824,
+      "mpiw": 25155.4702,
+      "nmpiw": 0.0731,
+      "interval_score": 94057.4178
+    },
+    {
+      "model_name": "seasonal_naive_168h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.7572,
+      "calibration_error": 0.1428,
+      "mpiw": 42283.4847,
+      "nmpiw": 0.1228,
+      "interval_score": 134437.0677
+    },
+    {
+      "model_name": "seasonal_naive_168h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.8286,
+      "calibration_error": 0.1214,
+      "mpiw": 58229.9336,
+      "nmpiw": 0.1692,
+      "interval_score": 195242.6934
+    },
+    {
+      "model_name": "seasonal_naive_24h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.6564,
+      "calibration_error": 0.1436,
+      "mpiw": 17967.6565,
+      "nmpiw": 0.0522,
+      "interval_score": 51466.2243
+    },
+    {
+      "model_name": "seasonal_naive_24h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.7913,
+      "calibration_error": 0.1087,
+      "mpiw": 25604.6015,
+      "nmpiw": 0.0744,
+      "interval_score": 70987.0132
+    },
+    {
+      "model_name": "seasonal_naive_24h",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.8771,
+      "calibration_error": 0.0729,
+      "mpiw": 35375.6335,
+      "nmpiw": 0.1028,
+      "interval_score": 95742.0317
+    },
+    {
+      "model_name": "timesfm_2p5_200m",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.8,
+      "picp": 0.6539,
+      "calibration_error": 0.1461,
+      "mpiw": 14218.5733,
+      "nmpiw": 0.0413,
+      "interval_score": 44390.9737
+    },
+    {
+      "model_name": "timesfm_2p5_200m",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.9,
+      "picp": 0.7806,
+      "calibration_error": 0.1194,
+      "mpiw": 19907.6527,
+      "nmpiw": 0.0578,
+      "interval_score": 63637.7205
+    },
+    {
+      "model_name": "timesfm_2p5_200m",
+      "n_samples": 5256,
+      "unit": "kWh",
+      "nominal_coverage": 0.95,
+      "picp": 0.8744,
+      "calibration_error": 0.0756,
+      "mpiw": 28888.3686,
+      "nmpiw": 0.0839,
+      "interval_score": 86285.8649
+    }
+  ]
+}

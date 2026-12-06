@@ -34,6 +34,8 @@ def build_energy_intelligence_report(
     thresholds: PeakRiskThresholds | None = None,
     cooldown_hours: int = 6,
     project_root: str | Path | None = None,
+    calibration_dir: Path | None = None,
+    uncertainty_coverage: float = 0.90,
 ) -> dict[str, Any]:
     """Generate a unified, traceable Energy Intelligence Report for operators."""
     ts_col = pd.to_datetime(demand_df["timestamp"])
@@ -84,6 +86,43 @@ def build_energy_intelligence_report(
     fallback_used = bool(fc_df["fallback_used"].iloc[0])
     weather_avail = str(fc_df["weather_feature_availability"].iloc[0])
 
+    # 7. Optional Uncertainty Quantification (backward-compatible extension)
+    uncertainty_section: dict[str, Any] = {"status": "UNAVAILABLE", "reason": "No calibration_dir provided."}
+    if calibration_dir is not None:
+        try:
+            from energicore.uncertainty.calibration import load_calibration_artifact
+            from energicore.uncertainty.prediction_intervals import apply_conformal_intervals
+            from energicore.uncertainty.risk_assessment import assess_forecast_uncertainty_risk
+
+            model_id = str(fc_df["model_name"].iloc[0])
+            artifact = load_calibration_artifact(model_id, calibration_dir)
+            iv_df = apply_conformal_intervals(fc_df, artifact, coverage=uncertainty_coverage, nonnegative=True)
+            risk_info = assess_forecast_uncertainty_risk(iv_df, artifact)
+
+            peak_h = int(peak_pred["predicted_peak_horizon"])
+            peak_iv_row = iv_df[iv_df["horizon"] == peak_h].iloc[0]
+            max_upper_row = iv_df.loc[iv_df["upper_bound"].idxmax()]
+
+            uncertainty_section = {
+                "status": "AVAILABLE",
+                "confidence_level": uncertainty_coverage,
+                "calibration_method": artifact.calibration_method,
+                "risk_assessment": risk_info,
+                "peak_uncertainty": {
+                    "predicted_peak_horizon": peak_h,
+                    "predicted_peak_lower_bound": float(peak_iv_row["lower_bound"]),
+                    "predicted_peak_upper_bound": float(peak_iv_row["upper_bound"]),
+                    "predicted_peak_interval_width": float(peak_iv_row["interval_width"]),
+                    "max_upper_bound_value": float(max_upper_row["upper_bound"]),
+                    "max_upper_bound_timestamp": str(max_upper_row["target_timestamp"]),
+                },
+                "intervals_24h": iv_df[
+                    ["target_timestamp", "horizon", "lower_bound", "predicted_demand", "upper_bound", "interval_width"]
+                ].assign(target_timestamp=lambda d: d["target_timestamp"].astype(str)).to_dict(orient="records"),
+            }
+        except Exception as exc:
+            uncertainty_section = {"status": "UNAVAILABLE", "reason": str(exc)}
+
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "system_status": {
@@ -111,4 +150,5 @@ def build_energy_intelligence_report(
             "experiment_type": str(fc_df["experiment_type"].iloc[0]),
             "fallback_reason": str(fc_df["fallback_reason"].iloc[0]),
         },
+        "uncertainty": uncertainty_section,
     }

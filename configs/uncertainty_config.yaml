@@ -1,0 +1,36 @@
+# EnergiCore Phase 5 Uncertainty Quantification Configuration
+
+uncertainty:
+  enabled: true
+
+  method:
+    primary: "split_conformal"
+    quantile_method: "finite_sample_conformal"
+    nonnegative_bounds: true
+
+  prediction:
+    horizon: 24
+    coverage_levels:
+      - 0.80
+      - 0.90
+      - 0.95
+    default_coverage_level: 0.90
+
+  calibration:
+    strategy: "horizon_specific"
+    min_samples_per_horizon: 30
+    calibration_split: "validation"
+    evaluation_split: "test"
+
+  risk:
+    enabled: true
+    # Quantiles of calibration-period normalized interval width / horizon error
+    # fitted strictly on calibration data (never test data)
+    width_quantiles:
+      moderate: 0.50
+      high: 0.80
+      critical: 0.95
+
+  paths:
+    calibration_dir: "models/metadata/uncertainty"
+    reports_dir: "reports/uncertainty"

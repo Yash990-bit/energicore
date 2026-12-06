@@ -142,6 +142,82 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="No evaluation metrics artifacts found.")
         return out
 
+    @app.get("/energy/forecast/uncertainty")
+    def get_forecast_uncertainty(
+        horizon: int = Query(default=24, ge=1, le=24),
+        coverage: float = Query(default=0.90, gt=0.0, lt=1.0),
+        model: str = Query(default="lightgbm_direct"),
+        origin: str | None = Query(default=None),
+    ) -> dict[str, Any]:
+        from energicore.forecasting.prediction import generate_forecast
+        from energicore.uncertainty.calibration import load_calibration_artifact
+        from energicore.uncertainty.prediction_intervals import apply_conformal_intervals
+        from energicore.uncertainty.risk_assessment import assess_forecast_uncertainty_risk
+
+        df, _, f_cfg, feat_cfg = _load_context()
+        cal_dir = root / "models" / "metadata" / "uncertainty"
+        try:
+            artifact = load_calibration_artifact(model, cal_dir)
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Calibration artifact unavailable for model '{model}'.",
+            ) from exc
+
+        try:
+            fc_df = generate_forecast(
+                history_df=df,
+                origin_timestamp=origin,
+                horizon=horizon,
+                model_name=model,
+                models_dir=root / f_cfg["paths"]["models_dir"],
+                feature_config=feat_cfg,
+                timestamp_column=f_cfg["data"]["timestamp_column"],
+                target_column=f_cfg["data"]["target_column"],
+                target_unit=f_cfg["data"]["target_unit"],
+            )
+            iv_df = apply_conformal_intervals(fc_df, artifact, coverage=coverage, nonnegative=True)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=503, detail=f"Model artifact unavailable for '{model}'.") from exc
+
+        risk = assess_forecast_uncertainty_risk(iv_df, artifact)
+        return {
+            "forecast_origin": str(iv_df["forecast_origin"].iloc[0]),
+            "model_name": model,
+            "model_version": artifact.model_version,
+            "confidence_level": coverage,
+            "calibration_metadata": {
+                "method": artifact.calibration_method,
+                "quantile_method": artifact.quantile_method,
+                "calibration_origins": artifact.calibration_origins,
+                "calibration_start": artifact.calibration_start,
+                "calibration_end": artifact.calibration_end,
+            },
+            "risk_assessment": risk,
+            "forecasts": iv_df[
+                [
+                    "target_timestamp",
+                    "horizon",
+                    "lower_bound",
+                    "predicted_demand",
+                    "upper_bound",
+                    "interval_width",
+                    "conformal_quantile",
+                ]
+            ]
+            .assign(target_timestamp=lambda d: d["target_timestamp"].astype(str))
+            .to_dict(orient="records"),
+        }
+
+    @app.get("/energy/uncertainty/metrics")
+    def get_uncertainty_metrics() -> dict[str, Any]:
+        eval_json = root / "reports" / "uncertainty" / "uncertainty_evaluation.json"
+        if not eval_json.exists():
+            raise HTTPException(status_code=404, detail="Uncertainty evaluation report not found.")
+        return json.loads(eval_json.read_text(encoding="utf-8"))
+
     return app
 
 

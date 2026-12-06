@@ -1,0 +1,447 @@
+{
+  "generated_at": "2026-12-06T20:14:49.536102+00:00",
+  "system_status": {
+    "forecast_origin": "2014-12-31T23:00:00",
+    "latest_observed_demand_kwh": 126469.4086,
+    "active_alerts_count": 0
+  },
+  "demand_outlook_24h": [
+    {
+      "target_timestamp": "2015-01-01 00:00:00",
+      "horizon": 1,
+      "predicted_demand": 118540.51179500161,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 01:00:00",
+      "horizon": 2,
+      "predicted_demand": 108493.34300112641,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 02:00:00",
+      "horizon": 3,
+      "predicted_demand": 108762.19035240005,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 03:00:00",
+      "horizon": 4,
+      "predicted_demand": 103920.31951837751,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 04:00:00",
+      "horizon": 5,
+      "predicted_demand": 105891.47176833008,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 05:00:00",
+      "horizon": 6,
+      "predicted_demand": 118051.67625313967,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 06:00:00",
+      "horizon": 7,
+      "predicted_demand": 110523.05263455272,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 07:00:00",
+      "horizon": 8,
+      "predicted_demand": 121838.84557040587,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 08:00:00",
+      "horizon": 9,
+      "predicted_demand": 115154.24669424679,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 09:00:00",
+      "horizon": 10,
+      "predicted_demand": 141777.0156555569,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 10:00:00",
+      "horizon": 11,
+      "predicted_demand": 153062.99599716,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 11:00:00",
+      "horizon": 12,
+      "predicted_demand": 170580.42281042138,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 12:00:00",
+      "horizon": 13,
+      "predicted_demand": 135232.56071298037,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 13:00:00",
+      "horizon": 14,
+      "predicted_demand": 153344.00490344415,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 14:00:00",
+      "horizon": 15,
+      "predicted_demand": 154904.10777420632,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 15:00:00",
+      "horizon": 16,
+      "predicted_demand": 148062.04037194914,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 16:00:00",
+      "horizon": 17,
+      "predicted_demand": 134424.65146086554,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 17:00:00",
+      "horizon": 18,
+      "predicted_demand": 167472.88266452609,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 18:00:00",
+      "horizon": 19,
+      "predicted_demand": 180084.59946906363,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 19:00:00",
+      "horizon": 20,
+      "predicted_demand": 174972.9882005175,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 20:00:00",
+      "horizon": 21,
+      "predicted_demand": 154969.00713853774,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 21:00:00",
+      "horizon": 22,
+      "predicted_demand": 139734.63632410174,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 22:00:00",
+      "horizon": 23,
+      "predicted_demand": 132045.77115312032,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    },
+    {
+      "target_timestamp": "2015-01-01 23:00:00",
+      "horizon": 24,
+      "predicted_demand": 139346.91554343054,
+      "model_name": "lightgbm_direct",
+      "target_unit": "kWh"
+    }
+  ],
+  "peak_load": {
+    "forecast_origin": "2014-12-31T23:00:00",
+    "predicted_peak_value": 180084.5995,
+    "predicted_peak_timestamp": "2015-01-01T18:00:00",
+    "predicted_peak_horizon": 19,
+    "recent_baseline_peak": 271134.6931,
+    "peak_deviation": -91050.0936,
+    "peak_deviation_percentage": -33.5811,
+    "peak_risk_level": "LOW",
+    "target_unit": "kWh",
+    "model_name": "lightgbm_direct"
+  },
+  "peak_thresholds": {
+    "moderate": 309910.8179,
+    "high": 380940.9458,
+    "critical": 411245.3381,
+    "fitted_on": "train_daily_max_q(0.75,0.9,0.97)"
+  },
+  "anomalies": {
+    "summary": {
+      "total_anomalies": 0,
+      "by_type": {},
+      "by_severity": {},
+      "by_method": {}
+    },
+    "recent_records": []
+  },
+  "forecast_deviations": {
+    "status": "NOT_EVALUATED",
+    "reason": "No historical forecasts provided."
+  },
+  "alerts": {
+    "metrics": {
+      "alerts_emitted": 0,
+      "suppressed_duplicates": 0,
+      "duplicate_suppression_rate_pct": 0.0,
+      "by_severity": {},
+      "by_type": {}
+    },
+    "items": []
+  },
+  "weather_and_fallback": {
+    "weather_feature_availability": "unavailable",
+    "fallback_used": true,
+    "experiment_type": "demand_only_fallback",
+    "fallback_reason": "Weather-aware LightGBM artifact not found."
+  },
+  "uncertainty": {
+    "status": "AVAILABLE",
+    "confidence_level": 0.9,
+    "calibration_method": "split_conformal_absolute_residual",
+    "risk_assessment": {
+      "uncertainty_risk_level": "MODERATE",
+      "mean_interval_width": 27167.8987,
+      "mean_relative_width_pct": 20.4101,
+      "max_uncertainty_horizon": 6,
+      "max_uncertainty_width": 44818.2456,
+      "min_uncertainty_horizon": 1,
+      "min_uncertainty_width": 13897.1736,
+      "calibration_sample_sufficient": true,
+      "min_calibration_samples": 219,
+      "explanations": [
+        "Calibration sample is sufficient (min 219 residuals/horizon >= 30).",
+        "Highest uncertainty at horizon +6h (width=44,818.2 kWh); lowest at +1h (width=13,897.2 kWh)."
+      ]
+    },
+    "peak_uncertainty": {
+      "predicted_peak_horizon": 19,
+      "predicted_peak_lower_bound": 161673.3295,
+      "predicted_peak_upper_bound": 198495.8695,
+      "predicted_peak_interval_width": 36822.54,
+      "max_upper_bound_value": 198495.8695,
+      "max_upper_bound_timestamp": "2015-01-01 18:00:00"
+    },
+    "intervals_24h": [
+      {
+        "target_timestamp": "2015-01-01 00:00:00",
+        "horizon": 1,
+        "lower_bound": 111591.925,
+        "predicted_demand": 118540.51179500161,
+        "upper_bound": 125489.0986,
+        "interval_width": 13897.1736
+      },
+      {
+        "target_timestamp": "2015-01-01 01:00:00",
+        "horizon": 2,
+        "lower_bound": 96305.2764,
+        "predicted_demand": 108493.34300112641,
+        "upper_bound": 120681.4096,
+        "interval_width": 24376.1332
+      },
+      {
+        "target_timestamp": "2015-01-01 02:00:00",
+        "horizon": 3,
+        "lower_bound": 96077.8768,
+        "predicted_demand": 108762.19035240005,
+        "upper_bound": 121446.504,
+        "interval_width": 25368.6272
+      },
+      {
+        "target_timestamp": "2015-01-01 03:00:00",
+        "horizon": 4,
+        "lower_bound": 91522.5664,
+        "predicted_demand": 103920.31951837751,
+        "upper_bound": 116318.0726,
+        "interval_width": 24795.5062
+      },
+      {
+        "target_timestamp": "2015-01-01 04:00:00",
+        "horizon": 5,
+        "lower_bound": 92095.4867,
+        "predicted_demand": 105891.47176833008,
+        "upper_bound": 119687.4569,
+        "interval_width": 27591.9702
+      },
+      {
+        "target_timestamp": "2015-01-01 05:00:00",
+        "horizon": 6,
+        "lower_bound": 95642.5535,
+        "predicted_demand": 118051.67625313967,
+        "upper_bound": 140460.7991,
+        "interval_width": 44818.2456
+      },
+      {
+        "target_timestamp": "2015-01-01 06:00:00",
+        "horizon": 7,
+        "lower_bound": 90609.4038,
+        "predicted_demand": 110523.05263455272,
+        "upper_bound": 130436.7014,
+        "interval_width": 39827.2976
+      },
+      {
+        "target_timestamp": "2015-01-01 07:00:00",
+        "horizon": 8,
+        "lower_bound": 107354.3922,
+        "predicted_demand": 121838.84557040587,
+        "upper_bound": 136323.299,
+        "interval_width": 28968.9068
+      },
+      {
+        "target_timestamp": "2015-01-01 08:00:00",
+        "horizon": 9,
+        "lower_bound": 104622.5262,
+        "predicted_demand": 115154.24669424679,
+        "upper_bound": 125685.9672,
+        "interval_width": 21063.441
+      },
+      {
+        "target_timestamp": "2015-01-01 09:00:00",
+        "horizon": 10,
+        "lower_bound": 131529.1394,
+        "predicted_demand": 141777.0156555569,
+        "upper_bound": 152024.892,
+        "interval_width": 20495.7526
+      },
+      {
+        "target_timestamp": "2015-01-01 10:00:00",
+        "horizon": 11,
+        "lower_bound": 143485.7825,
+        "predicted_demand": 153062.99599716,
+        "upper_bound": 162640.2095,
+        "interval_width": 19154.427
+      },
+      {
+        "target_timestamp": "2015-01-01 11:00:00",
+        "horizon": 12,
+        "lower_bound": 163424.0211,
+        "predicted_demand": 170580.42281042138,
+        "upper_bound": 177736.8245,
+        "interval_width": 14312.8034
+      },
+      {
+        "target_timestamp": "2015-01-01 12:00:00",
+        "horizon": 13,
+        "lower_bound": 127935.7403,
+        "predicted_demand": 135232.56071298037,
+        "upper_bound": 142529.3811,
+        "interval_width": 14593.6408
+      },
+      {
+        "target_timestamp": "2015-01-01 13:00:00",
+        "horizon": 14,
+        "lower_bound": 145105.8647,
+        "predicted_demand": 153344.00490344415,
+        "upper_bound": 161582.1451,
+        "interval_width": 16476.2804
+      },
+      {
+        "target_timestamp": "2015-01-01 14:00:00",
+        "horizon": 15,
+        "lower_bound": 142304.8789,
+        "predicted_demand": 154904.10777420632,
+        "upper_bound": 167503.3367,
+        "interval_width": 25198.4578
+      },
+      {
+        "target_timestamp": "2015-01-01 15:00:00",
+        "horizon": 16,
+        "lower_bound": 132266.1138,
+        "predicted_demand": 148062.04037194914,
+        "upper_bound": 163857.967,
+        "interval_width": 31591.8532
+      },
+      {
+        "target_timestamp": "2015-01-01 16:00:00",
+        "horizon": 17,
+        "lower_bound": 118561.14,
+        "predicted_demand": 134424.65146086554,
+        "upper_bound": 150288.163,
+        "interval_width": 31727.023
+      },
+      {
+        "target_timestamp": "2015-01-01 17:00:00",
+        "horizon": 18,
+        "lower_bound": 156960.8235,
+        "predicted_demand": 167472.88266452609,
+        "upper_bound": 177984.9419,
+        "interval_width": 21024.1184
+      },
+      {
+        "target_timestamp": "2015-01-01 18:00:00",
+        "horizon": 19,
+        "lower_bound": 161673.3295,
+        "predicted_demand": 180084.59946906363,
+        "upper_bound": 198495.8695,
+        "interval_width": 36822.54
+      },
+      {
+        "target_timestamp": "2015-01-01 19:00:00",
+        "horizon": 20,
+        "lower_bound": 155860.9725,
+        "predicted_demand": 174972.9882005175,
+        "upper_bound": 194085.0039,
+        "interval_width": 38224.0314
+      },
+      {
+        "target_timestamp": "2015-01-01 20:00:00",
+        "horizon": 21,
+        "lower_bound": 138124.7679,
+        "predicted_demand": 154969.00713853774,
+        "upper_bound": 171813.2463,
+        "interval_width": 33688.4784
+      },
+      {
+        "target_timestamp": "2015-01-01 21:00:00",
+        "horizon": 22,
+        "lower_bound": 123878.5724,
+        "predicted_demand": 139734.63632410174,
+        "upper_bound": 155590.7002,
+        "interval_width": 31712.1278
+      },
+      {
+        "target_timestamp": "2015-01-01 22:00:00",
+        "horizon": 23,
+        "lower_bound": 114670.0705,
+        "predicted_demand": 132045.77115312032,
+        "upper_bound": 149421.4719,
+        "interval_width": 34751.4014
+      },
+      {
+        "target_timestamp": "2015-01-01 23:00:00",
+        "horizon": 24,
+        "lower_bound": 123572.2496,
+        "predicted_demand": 139346.91554343054,
+        "upper_bound": 155121.5814,
+        "interval_width": 31549.3318
+      }
+    ]
+  }
+}
