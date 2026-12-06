@@ -1,0 +1,240 @@
+{
+  "peak_thresholds": {
+    "moderate": 309910.8179,
+    "high": 380940.9458,
+    "critical": 411245.3381,
+    "fitted_on": "train_daily_max_q(0.75,0.9,0.97)"
+  },
+  "peak_evaluation": {
+    "validation": {
+      "timesfm_2p5_200m": {
+        "n_origins": 219,
+        "high_threshold_kwh": 380940.9458,
+        "forecast_peak_mae": 4561.2259,
+        "forecast_peak_rmse": 9192.0743,
+        "baseline_peak_mae": 6480.4135,
+        "baseline_peak_rmse": 8514.1909,
+        "peak_timestamp_mae_hours": 2.7032,
+        "peak_underestimation_rate_pct": 58.45,
+        "high_peak_precision": null,
+        "high_peak_recall": null,
+        "high_peak_f1": null,
+        "true_high_peaks": 0
+      },
+      "lightgbm_direct": {
+        "n_origins": 219,
+        "high_threshold_kwh": 380940.9458,
+        "forecast_peak_mae": 6732.9648,
+        "forecast_peak_rmse": 8436.9084,
+        "baseline_peak_mae": 6480.4135,
+        "baseline_peak_rmse": 8514.1909,
+        "peak_timestamp_mae_hours": 3.1005,
+        "peak_underestimation_rate_pct": 83.56,
+        "high_peak_precision": null,
+        "high_peak_recall": null,
+        "high_peak_f1": null,
+        "true_high_peaks": 0
+      },
+      "seasonal_naive_24h": {
+        "n_origins": 219,
+        "high_threshold_kwh": 380940.9458,
+        "forecast_peak_mae": 6480.4135,
+        "forecast_peak_rmse": 8514.1909,
+        "baseline_peak_mae": 6480.4135,
+        "baseline_peak_rmse": 8514.1909,
+        "peak_timestamp_mae_hours": 3.2055,
+        "peak_underestimation_rate_pct": 53.88,
+        "high_peak_precision": null,
+        "high_peak_recall": null,
+        "high_peak_f1": null,
+        "true_high_peaks": 0
+      }
+    },
+    "test": {
+      "timesfm_2p5_200m": {
+        "n_origins": 219,
+        "high_threshold_kwh": 380940.9458,
+        "forecast_peak_mae": 11895.1075,
+        "forecast_peak_rmse": 17314.1309,
+        "baseline_peak_mae": 11483.5204,
+        "baseline_peak_rmse": 16623.7918,
+        "peak_timestamp_mae_hours": 2.0046,
+        "peak_underestimation_rate_pct": 57.99,
+        "high_peak_precision": 0.7755,
+        "high_peak_recall": 0.7308,
+        "high_peak_f1": 0.7525,
+        "true_high_peaks": 52
+      },
+      "lightgbm_direct": {
+        "n_origins": 219,
+        "high_threshold_kwh": 380940.9458,
+        "forecast_peak_mae": 10043.5634,
+        "forecast_peak_rmse": 13319.9975,
+        "baseline_peak_mae": 11483.5204,
+        "baseline_peak_rmse": 16623.7918,
+        "peak_timestamp_mae_hours": 2.0228,
+        "peak_underestimation_rate_pct": 53.42,
+        "high_peak_precision": 0.8269,
+        "high_peak_recall": 0.8269,
+        "high_peak_f1": 0.8269,
+        "true_high_peaks": 52
+      },
+      "seasonal_naive_24h": {
+        "n_origins": 219,
+        "high_threshold_kwh": 380940.9458,
+        "forecast_peak_mae": 11483.5204,
+        "forecast_peak_rmse": 16623.7918,
+        "baseline_peak_mae": 11483.5204,
+        "baseline_peak_rmse": 16623.7918,
+        "peak_timestamp_mae_hours": 2.5525,
+        "peak_underestimation_rate_pct": 48.86,
+        "high_peak_precision": 0.75,
+        "high_peak_recall": 0.75,
+        "high_peak_f1": 0.75,
+        "true_high_peaks": 52
+      }
+    }
+  },
+  "anomaly_detection_test_descriptive": {
+    "statistical_rolling_mad": {
+      "total_anomalies": 0,
+      "by_type": {},
+      "by_severity": {},
+      "by_method": {}
+    },
+    "forecast_residual_mad_lgb": {
+      "total_anomalies": 521,
+      "by_type": {
+        "RESIDUAL_DROP": 340,
+        "RESIDUAL_SPIKE": 181
+      },
+      "by_severity": {
+        "MODERATE": 340,
+        "HIGH": 129,
+        "CRITICAL": 52
+      },
+      "by_method": {
+        "forecast_residual_mad": 521
+      },
+      "note": "Descriptive counts only; UCI dataset has no ground-truth anomaly labels."
+    },
+    "isolation_forest": {
+      "total_anomalies": 90,
+      "by_type": {
+        "ISOLATION_OUTLIER": 90
+      },
+      "by_severity": {
+        "MODERATE": 90
+      },
+      "by_method": {
+        "isolation_forest": 90
+      },
+      "note": "Descriptive counts only; UCI dataset has no ground-truth anomaly labels."
+    }
+  },
+  "forecast_deviations": {
+    "validation_lightgbm_direct": {
+      "n_samples": 5256,
+      "n_origins": 219,
+      "mean_abs_error": 6694.9053,
+      "mean_rel_error_pct": 3.5879,
+      "mean_signed_bias": -2091.39,
+      "severity_counts": {
+        "NORMAL": 4218,
+        "WARNING": 836,
+        "CRITICAL": 202
+      },
+      "systematic_bias_origins": 0,
+      "mae_by_hour_of_day": {
+        "0": 5472.7,
+        "1": 5731.31,
+        "2": 4475.89,
+        "3": 3692.21,
+        "4": 3422.6,
+        "5": 4280.51,
+        "6": 6948.74,
+        "7": 6946.89,
+        "8": 8340.85,
+        "9": 5609.57,
+        "10": 8957.64,
+        "11": 10035.42,
+        "12": 8203.82,
+        "13": 8202.39,
+        "14": 7722.19,
+        "15": 7718.4,
+        "16": 3264.15,
+        "17": 5204.28,
+        "18": 6241.22,
+        "19": 6652.92,
+        "20": 7021.47,
+        "21": 10014.39,
+        "22": 10369.14,
+        "23": 6149.03
+      },
+      "mae_by_day_of_week": {
+        "0": 6218.0,
+        "1": 7919.4,
+        "2": 7543.6,
+        "3": 6279.43,
+        "4": 6077.98,
+        "5": 6087.49,
+        "6": 6753.33
+      }
+    },
+    "test_lightgbm_direct": {
+      "n_samples": 5256,
+      "n_origins": 219,
+      "mean_abs_error": 7922.1706,
+      "mean_rel_error_pct": 3.3531,
+      "mean_signed_bias": 417.812,
+      "severity_counts": {
+        "NORMAL": 4158,
+        "WARNING": 911,
+        "CRITICAL": 187
+      },
+      "systematic_bias_origins": 0,
+      "mae_by_hour_of_day": {
+        "0": 6427.26,
+        "1": 4511.53,
+        "2": 3405.39,
+        "3": 3392.97,
+        "4": 3657.41,
+        "5": 4130.61,
+        "6": 4873.88,
+        "7": 4642.14,
+        "8": 5117.66,
+        "9": 11555.14,
+        "10": 10217.11,
+        "11": 9464.37,
+        "12": 9601.93,
+        "13": 10131.93,
+        "14": 10665.33,
+        "15": 10257.47,
+        "16": 11201.87,
+        "17": 11048.06,
+        "18": 10454.6,
+        "19": 11221.3,
+        "20": 4398.84,
+        "21": 6215.77,
+        "22": 10534.53,
+        "23": 13005.0
+      },
+      "mae_by_day_of_week": {
+        "0": 8141.81,
+        "1": 7654.74,
+        "2": 8359.56,
+        "3": 8436.92,
+        "4": 7903.51,
+        "5": 6893.88,
+        "6": 8060.46
+      }
+    }
+  },
+  "alert_engine_test_metrics": {
+    "alerts_emitted": 0,
+    "suppressed_duplicates": 0,
+    "duplicate_suppression_rate_pct": 0.0,
+    "by_severity": {},
+    "by_type": {}
+  }
+}

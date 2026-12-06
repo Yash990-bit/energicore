@@ -1,0 +1,43 @@
+# EnergiCore Phase 4 Energy Operations & Intelligence Configuration
+
+operations:
+  target_unit: "kWh"
+  horizon: 24
+  random_seed: 42
+
+  peak_load:
+    # Quantiles fitted strictly on training-period 24h maxima (never test data)
+    risk_quantiles:
+      moderate: 0.75
+      high: 0.90
+      critical: 0.97
+    recent_baseline_window_hours: 168  # 7 days trailing context
+
+  anomaly_detection:
+    rolling_window_hours: 168
+    mad_z_threshold: 3.5
+    residual_z_threshold: 3.0
+    persistent_consecutive_hours: 3
+    isolation_forest:
+      enabled: true
+      contamination: 0.01
+      n_estimators: 100
+
+  forecast_deviation:
+    rolling_error_window_hours: 24
+    systematic_bias_window_origins: 7
+    deviation_warning_pct: 5.0
+    deviation_critical_pct: 10.0
+
+  alerts:
+    cooldown_hours: 6
+    deduplicate_by_type_and_window: true
+
+  api:
+    host: "127.0.0.1"
+    port: 8000
+    default_model: "lightgbm_direct"
+    default_page_limit: 100
+
+  paths:
+    reports_dir: "reports/operations"
