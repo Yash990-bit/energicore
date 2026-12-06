@@ -123,6 +123,20 @@ class ObservabilityMetrics:
             registry=self.registry,
         )
 
+        # Phase 9 telemetry metrics (strictly bounded labels)
+        self.telemetry_ingestions_total = Counter(
+            "energicore_telemetry_ingestions_total",
+            "Telemetry ingestions by validation mode and synthetic flag",
+            ["validation_mode", "is_synthetic"],
+            registry=self.registry,
+        )
+        self.telemetry_forecasts_total = Counter(
+            "energicore_telemetry_forecasts_total",
+            "Facility telemetry forecasts by model and status",
+            ["model", "status"],
+            registry=self.registry,
+        )
+
     def record_http_request(self, method: str, route: str, status_code: int, duration_s: float) -> None:
         self.http_requests_total.labels(
             method=method, route=route, status_code=str(status_code)

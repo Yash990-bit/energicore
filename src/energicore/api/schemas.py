@@ -65,3 +65,23 @@ class OperatorActionRequest(BaseModel):
     operator_id: str = Field(..., min_length=1, max_length=64)
     action: str = Field(..., pattern="^(ACKNOWLEDGED|APPROVED|REJECTED)$")
     notes: str | None = Field(default=None, max_length=500)
+
+
+class TelemetryValidateRequest(BaseModel):
+    facility_id: str = Field(..., min_length=1, max_length=64)
+    declared_power_unit: str = Field(..., min_length=1, max_length=16)
+    expected_power_unit: str = Field(default="kW", min_length=1, max_length=16)
+    source_timezone: str = Field(default="UTC", min_length=1, max_length=64)
+    target_frequency: str = Field(default="1h", pattern="^(1min|5min|15min|1h)$")
+    mode: str = Field(default="strict", pattern="^(strict|permissive)$")
+    records: list[dict[str, Any]] = Field(..., min_length=1, max_length=10000)
+
+
+class TelemetryForecastRequest(BaseModel):
+    facility_id: str = Field(..., min_length=1, max_length=64)
+    forecast_origin: str = Field(..., min_length=1, max_length=64)
+    horizon: int = Field(default=24, ge=1, le=24)
+    model_id: str = Field(default="seasonal_naive_24h", pattern="^(naive|seasonal_naive_24h)$")
+    declared_power_unit: str = Field(default="kW", pattern="^(kW)$")
+    source_timezone: str = Field(default="UTC", min_length=1, max_length=64)
+    records: list[dict[str, Any]] = Field(..., min_length=1, max_length=10000)

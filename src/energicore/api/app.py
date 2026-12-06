@@ -18,6 +18,8 @@ from energicore.api.schemas import (
     ModelPromoteRequest,
     ModelRegisterRequest,
     OperatorActionRequest,
+    TelemetryForecastRequest,
+    TelemetryValidateRequest,
 )
 from energicore.config.settings import get_project_root
 from energicore.features.feature_pipeline import FeatureConfig
@@ -620,6 +622,125 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         store = DecisionReviewStore(_ops_dir() / "decision_reviews.json")
         items = store.list_reviews(status=status, limit=limit, offset=offset)
         return {"limit": limit, "offset": offset, "count": len(items), "items": items}
+
+    # ---- Phase 9 Facility Telemetry Endpoints ----
+
+    @app.post("/telemetry/validate")
+    def telemetry_validate(payload: TelemetryValidateRequest) -> dict[str, Any]:
+        from energicore.telemetry.schemas import TELEMETRY_SCHEMA_VERSION, TelemetryIngestionReport
+        from energicore.telemetry.timestamp_alignment import align_telemetry_timestamps
+        from energicore.telemetry.validators import validate_telemetry_dataframe
+
+        raw_df = pd.DataFrame(payload.records)
+        try:
+            accepted, rejected, warnings, errors = validate_telemetry_dataframe(
+                raw_df,
+                expected_power_unit=payload.expected_power_unit,
+                declared_power_unit=payload.declared_power_unit,
+                mode=payload.mode,
+            )
+            if accepted.empty:
+                raise ValueError("No valid telemetry records remained after validation.")
+            aligned, q_report = align_telemetry_timestamps(
+                accepted,
+                facility_id=payload.facility_id,
+                source_timezone=payload.source_timezone,
+                target_frequency=payload.target_frequency,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        metrics.telemetry_ingestions_total.labels(
+            validation_mode=payload.mode,
+            is_synthetic="false",
+        ).inc()
+        ing_report = TelemetryIngestionReport(
+            source_identifier="api_telemetry_upload",
+            schema_version=TELEMETRY_SCHEMA_VERSION,
+            validation_mode=payload.mode,
+            record_count=len(raw_df),
+            accepted_record_count=len(accepted),
+            rejected_record_count=len(rejected),
+            missing_interval_count=q_report.n_missing_intervals,
+            duplicate_count=q_report.duplicate_timestamps_resolved,
+            timestamp_start=str(aligned["timestamp"].min()),
+            timestamp_end=str(aligned["timestamp"].max()),
+            unit_metadata={"power": payload.expected_power_unit},
+            timezone_assumption=f"{payload.source_timezone} -> UTC",
+            is_synthetic=False,
+            validation_warnings=warnings,
+            validation_errors=errors,
+        )
+        return {
+            "ingestion_report": ing_report.to_dict(),
+            "quality_report": q_report.to_dict(),
+        }
+
+    @app.post("/telemetry/forecast")
+    def telemetry_forecast(payload: TelemetryForecastRequest) -> dict[str, Any]:
+        from energicore.telemetry.timestamp_alignment import align_telemetry_timestamps
+        from energicore.telemetry.validators import validate_telemetry_dataframe
+
+        raw_df = pd.DataFrame(payload.records)
+        try:
+            accepted, _, _, _ = validate_telemetry_dataframe(
+                raw_df,
+                expected_power_unit="kW",
+                declared_power_unit=payload.declared_power_unit,
+                mode="strict",
+            )
+            aligned, q_report = align_telemetry_timestamps(
+                accepted,
+                facility_id=payload.facility_id,
+                source_timezone=payload.source_timezone,
+                target_frequency="1h",
+            )
+            origin_ts = pd.Timestamp(payload.forecast_origin)
+            if origin_ts.tzinfo is not None:
+                origin_ts = origin_ts.tz_convert(None)
+
+            forecaster = (
+                NaiveForecaster(target_unit="kW")
+                if payload.model_id == "naive"
+                else SeasonalNaiveForecaster(season_length=24, target_unit="kW")
+            )
+            orch = ForecastOrchestrator(state_dir=_ops_dir(), project_root=root)
+            run_rec = orch.queue_run(
+                dataset_id=f"facility_{payload.facility_id}",
+                model_id=payload.model_id,
+                model_version="1.0.0",
+                data_snapshot_id=f"tel_{len(aligned)}",
+                forecast_origin=str(origin_ts),
+                horizon=payload.horizon,
+                config={"horizon": payload.horizon, "unit": "kW", "facility_id": payload.facility_id},
+            )
+            done_rec, fc_df = orch.execute_run(
+                run_rec.run_id,
+                forecaster,
+                aligned,
+                timestamp_column="timestamp",
+                target_column="facility_power_kw",
+            )
+            if fc_df is None:
+                metrics.telemetry_forecasts_total.labels(model=payload.model_id, status="failed").inc()
+                raise HTTPException(status_code=400, detail=done_rec.failure_reason or "Facility forecast failed.")
+            metrics.telemetry_forecasts_total.labels(model=payload.model_id, status="success").inc()
+            return {
+                "run": done_rec.to_dict(),
+                "quality_report": q_report.to_dict(),
+                "forecasts": fc_df.assign(
+                    forecast_origin=lambda d: d["forecast_origin"].astype(str),
+                    target_timestamp=lambda d: d["target_timestamp"].astype(str),
+                ).to_dict(orient="records"),
+            }
+        except HTTPException:
+            raise
+        except DuplicateRunError as exc:
+            raise HTTPException(status_code=409, detail="Duplicate active forecast run already exists.") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail="Facility forecast execution failed safely.") from exc
 
     return app
 
