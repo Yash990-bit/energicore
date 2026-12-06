@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-06T20:22:40.039089+00:00",
+  "git_commit": "f86bb5560712a796341b1f39f2298570ac977736",
+  "models": {
+    "lightgbm_direct": {
+      "status": "HEALTHY",
+      "reason": "Calibration error (0.0950) within acceptable tolerance (< 0.10).",
+      "nominal_coverage": 0.9,
+      "empirical_picp": 0.805,
+      "calibration_error": 0.095,
+      "mpiw": 27167.8987,
+      "interval_score": 58147.409,
+      "calibration_origins": 219
+    },
+    "timesfm_2p5_200m": {
+      "status": "WARNING",
+      "reason": "Calibration error (0.1194) >= warning threshold (0.10).",
+      "nominal_coverage": 0.9,
+      "empirical_picp": 0.7806,
+      "calibration_error": 0.1194,
+      "mpiw": 19907.6527,
+      "interval_score": 63637.7205,
+      "calibration_origins": 219
+    },
+    "seasonal_naive_24h": {
+      "status": "WARNING",
+      "reason": "Calibration error (0.1087) >= warning threshold (0.10).",
+      "nominal_coverage": 0.9,
+      "empirical_picp": 0.7913,
+      "calibration_error": 0.1087,
+      "mpiw": 25604.6015,
+      "interval_score": 70987.0132,
+      "calibration_origins": 219
+    }
+  }
+}

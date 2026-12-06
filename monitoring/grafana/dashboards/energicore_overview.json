@@ -1,0 +1,37 @@
+{
+  "title": "EnergiCore — Production Observability & Forecasting Reliability",
+  "uid": "energicore-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total HTTP Requests",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "targets": [{"expr": "sum(energicore_http_requests_total)", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "HTTP Request Latency (p95, seconds)",
+      "gridPos": {"x": 6, "y": 0, "w": 9, "h": 6},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(energicore_http_request_duration_seconds_bucket[5m])) by (le, route))", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Forecast Inference Latency (p95, seconds)",
+      "gridPos": {"x": 15, "y": 0, "w": 9, "h": 6},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(energicore_forecast_inference_duration_seconds_bucket[5m])) by (le, model))", "refId": "A"}]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Mean Prediction Interval Width (kWh)",
+      "gridPos": {"x": 0, "y": 4, "w": 6, "h": 4},
+      "targets": [{"expr": "energicore_uncertainty_mean_interval_width_kwh", "refId": "A"}]
+    }
+  ]
+}

@@ -3,27 +3,59 @@
 from __future__ import annotations
 
 import json
+import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
-import yaml
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 
 from energicore.config.settings import get_project_root
 from energicore.features.feature_pipeline import FeatureConfig
 from energicore.forecasting.forecasting_pipeline import load_forecasting_config
+from energicore.observability.config import load_observability_config
+from energicore.observability.health import (
+    check_detailed_health,
+    check_liveness,
+    check_readiness,
+)
+from energicore.observability.metrics import ObservabilityMetrics
+from energicore.observability.middleware import ObservabilityMiddleware
+from energicore.observability.tracing import init_tracing, traced_operation
 from energicore.operations.intelligence_engine import build_energy_intelligence_report
 
 
 def create_app(project_root: str | Path | None = None) -> FastAPI:
     """Create a configured FastAPI application for EnergiCore Energy Intelligence."""
     root = Path(project_root).resolve() if project_root else get_project_root()
+
+    try:
+        obs_cfg = load_observability_config(project_root=root)
+    except FileNotFoundError:
+        obs_cfg = None
+
+    if obs_cfg is None or obs_cfg.tracing_enabled:
+        init_tracing(
+            service_name=obs_cfg.service_name if obs_cfg else "energicore",
+            service_version=obs_cfg.service_version if obs_cfg else "0.6.0",
+            environment=obs_cfg.environment if obs_cfg else "development",
+        )
+
+    metrics = ObservabilityMetrics()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        yield
+
     app = FastAPI(
         title="EnergiCore Energy Intelligence API",
-        version="0.4.0",
-        description="Electricity demand forecasting, peak-load risk, anomaly detection, and alerts.",
+        version="0.6.0",
+        description="Electricity demand forecasting, peak-load risk, anomaly detection, uncertainty, and observability.",
+        lifespan=lifespan,
     )
+    app.add_middleware(ObservabilityMiddleware, metrics=metrics)
+    app.state.metrics = metrics
 
     def _load_context() -> tuple[pd.DataFrame, dict[str, Any], dict[str, Any], FeatureConfig]:
         try:
@@ -49,7 +81,57 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "service": "energicore-api", "version": "0.4.0"}
+        return {"status": "ok", "service": "energicore-api", "version": "0.6.0"}
+
+    @app.get("/health/live")
+    def health_live() -> dict[str, str]:
+        return check_liveness()
+
+    @app.get("/health/ready")
+    def health_ready() -> dict[str, Any]:
+        ready, payload = check_readiness(root)
+        if not ready:
+            raise HTTPException(status_code=503, detail=payload)
+        return payload
+
+    @app.get("/health/detailed")
+    def health_detailed() -> dict[str, Any]:
+        return check_detailed_health(root)
+
+    @app.get("/observability/metrics")
+    def observability_metrics() -> Response:
+        return Response(content=metrics.render_prometheus(), media_type="text/plain; version=0.0.4")
+
+    @app.get("/observability/status")
+    def observability_status() -> dict[str, Any]:
+        return {
+            "observability_enabled": obs_cfg.enabled if obs_cfg else True,
+            "tracing_enabled": obs_cfg.tracing_enabled if obs_cfg else True,
+            "metrics_enabled": obs_cfg.metrics_enabled if obs_cfg else True,
+            "environment": obs_cfg.environment if obs_cfg else "development",
+            "metrics_snapshot": metrics.summary_snapshot(),
+        }
+
+    @app.get("/monitoring/models")
+    def monitoring_models() -> dict[str, Any]:
+        p = root / "reports" / "observability" / "model_monitoring_summary.json"
+        if not p.exists():
+            raise HTTPException(status_code=404, detail="Model monitoring summary not found.")
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    @app.get("/monitoring/drift")
+    def monitoring_drift() -> dict[str, Any]:
+        p = root / "reports" / "observability" / "drift_evaluation.json"
+        if not p.exists():
+            raise HTTPException(status_code=404, detail="Drift evaluation summary not found.")
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    @app.get("/monitoring/forecast-reliability")
+    def monitoring_forecast_reliability() -> dict[str, Any]:
+        p = root / "reports" / "observability" / "reliability_summary.json"
+        if not p.exists():
+            raise HTTPException(status_code=404, detail="Forecast reliability summary not found.")
+        return json.loads(p.read_text(encoding="utf-8"))
 
     @app.get("/energy/intelligence")
     def get_intelligence(
@@ -164,23 +246,41 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
                 detail=f"Calibration artifact unavailable for model '{model}'.",
             ) from exc
 
-        try:
-            fc_df = generate_forecast(
-                history_df=df,
-                origin_timestamp=origin,
-                horizon=horizon,
-                model_name=model,
-                models_dir=root / f_cfg["paths"]["models_dir"],
-                feature_config=feat_cfg,
-                timestamp_column=f_cfg["data"]["timestamp_column"],
-                target_column=f_cfg["data"]["target_column"],
-                target_unit=f_cfg["data"]["target_unit"],
-            )
-            iv_df = apply_conformal_intervals(fc_df, artifact, coverage=coverage, nonnegative=True)
-        except (KeyError, ValueError) as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        except FileNotFoundError as exc:
-            raise HTTPException(status_code=503, detail=f"Model artifact unavailable for '{model}'.") from exc
+        t0 = time.perf_counter()
+        with traced_operation(
+            "forecast.uncertainty",
+            attributes={
+                "forecast.model": model,
+                "forecast.horizon": horizon,
+                "forecast.uncertainty_enabled": True,
+                "operation.type": "uncertainty_forecast",
+            },
+        ):
+            try:
+                fc_df = generate_forecast(
+                    history_df=df,
+                    origin_timestamp=origin,
+                    horizon=horizon,
+                    model_name=model,
+                    models_dir=root / f_cfg["paths"]["models_dir"],
+                    feature_config=feat_cfg,
+                    timestamp_column=f_cfg["data"]["timestamp_column"],
+                    target_column=f_cfg["data"]["target_column"],
+                    target_unit=f_cfg["data"]["target_unit"],
+                )
+                iv_df = apply_conformal_intervals(fc_df, artifact, coverage=coverage, nonnegative=True)
+                metrics.record_forecast_execution(
+                    model=model,
+                    duration_s=time.perf_counter() - t0,
+                    success=True,
+                    mean_interval_width=float(iv_df["interval_width"].mean()),
+                )
+            except (KeyError, ValueError) as exc:
+                metrics.record_forecast_execution(model=model, duration_s=time.perf_counter() - t0, success=False)
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+            except FileNotFoundError as exc:
+                metrics.record_forecast_execution(model=model, duration_s=time.perf_counter() - t0, success=False)
+                raise HTTPException(status_code=503, detail=f"Model artifact unavailable for '{model}'.") from exc
 
         risk = assess_forecast_uncertainty_risk(iv_df, artifact)
         return {

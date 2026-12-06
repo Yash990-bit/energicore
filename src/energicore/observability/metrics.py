@@ -1,0 +1,107 @@
+"""Bounded-cardinality Prometheus & OpenTelemetry-aligned application metrics."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from prometheus_client import (
+    CollectorRegistry,
+    Counter,
+    Gauge,
+    Histogram,
+    generate_latest,
+)
+
+
+class ObservabilityMetrics:
+    """Isolated CollectorRegistry metrics container for HTTP, forecasting, uncertainty, and ops."""
+
+    def __init__(self) -> None:
+        self.registry = CollectorRegistry()
+
+        # HTTP metrics
+        self.http_requests_total = Counter(
+            "energicore_http_requests_total",
+            "Total HTTP requests processed",
+            ["method", "route", "status_code"],
+            registry=self.registry,
+        )
+        self.http_request_duration_seconds = Histogram(
+            "energicore_http_request_duration_seconds",
+            "HTTP request latency in seconds",
+            ["method", "route"],
+            registry=self.registry,
+        )
+        self.http_active_requests = Gauge(
+            "energicore_http_active_requests",
+            "Currently active HTTP requests",
+            registry=self.registry,
+        )
+
+        # Forecasting metrics
+        self.forecast_requests_total = Counter(
+            "energicore_forecast_requests_total",
+            "Forecast requests by model and outcome",
+            ["model", "status"],
+            registry=self.registry,
+        )
+        self.forecast_inference_duration_seconds = Histogram(
+            "energicore_forecast_inference_duration_seconds",
+            "Model inference duration in seconds",
+            ["model"],
+            registry=self.registry,
+        )
+        self.weather_fallbacks_total = Counter(
+            "energicore_weather_fallbacks_total",
+            "Count of weather-unavailable demand-only fallbacks",
+            ["model"],
+            registry=self.registry,
+        )
+
+        # Uncertainty & operations metrics
+        self.uncertainty_mean_interval_width = Gauge(
+            "energicore_uncertainty_mean_interval_width_kwh",
+            "Latest 24h mean prediction interval width (kWh)",
+            ["model"],
+            registry=self.registry,
+        )
+        self.operations_alerts_total = Counter(
+            "energicore_operations_alerts_total",
+            "Operational alerts emitted by type and severity",
+            ["alert_type", "severity"],
+            registry=self.registry,
+        )
+
+    def record_http_request(self, method: str, route: str, status_code: int, duration_s: float) -> None:
+        self.http_requests_total.labels(
+            method=method, route=route, status_code=str(status_code)
+        ).inc()
+        self.http_request_duration_seconds.labels(method=method, route=route).observe(duration_s)
+
+    def record_forecast_execution(
+        self,
+        model: str,
+        duration_s: float,
+        success: bool,
+        fallback_used: bool = False,
+        mean_interval_width: float | None = None,
+    ) -> None:
+        status = "success" if success else "error"
+        self.forecast_requests_total.labels(model=model, status=status).inc()
+        if success:
+            self.forecast_inference_duration_seconds.labels(model=model).observe(duration_s)
+        if fallback_used:
+            self.weather_fallbacks_total.labels(model=model).inc()
+        if mean_interval_width is not None:
+            self.uncertainty_mean_interval_width.labels(model=model).set(mean_interval_width)
+
+    def render_prometheus(self) -> bytes:
+        return generate_latest(self.registry)
+
+    def summary_snapshot(self) -> dict[str, Any]:
+        """Return a JSON-serializable summary of collected metric families."""
+        families = []
+        for metric in self.registry.collect():
+            sample_count = len(metric.samples)
+            families.append({"name": metric.name, "type": metric.type, "samples": sample_count})
+        return {"metric_families": families, "total_families": len(families)}

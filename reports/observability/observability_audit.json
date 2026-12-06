@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-12-06T20:22:40.039089+00:00",
+  "git_commit": "f86bb5560712a796341b1f39f2298570ac977736",
+  "observability_config": {
+    "service_name": "energicore",
+    "service_version": "0.6.0",
+    "tracing_enabled": true,
+    "metrics_enabled": true,
+    "log_format": "json"
+  },
+  "model_monitoring_statuses": {
+    "lightgbm_direct": "HEALTHY",
+    "timesfm_2p5_200m": "HEALTHY",
+    "seasonal_naive_24h": "HEALTHY"
+  },
+  "drift_test_vs_train": "DRIFT_DETECTED",
+  "reliability_statuses": {
+    "lightgbm_direct": "HEALTHY",
+    "timesfm_2p5_200m": "WARNING",
+    "seasonal_naive_24h": "WARNING"
+  }
+}

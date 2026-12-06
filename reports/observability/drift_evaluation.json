@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-06T20:22:40.039089+00:00",
+  "git_commit": "f86bb5560712a796341b1f39f2298570ac977736",
+  "reference_split": "train",
+  "validation_vs_train": {
+    "overall_status": "DRIFT_DETECTED",
+    "features": {
+      "total_consumption": {
+        "status": "DRIFT_DETECTED",
+        "reference_n": 24544,
+        "current_n": 5260,
+        "reference_mean": 184617.6044,
+        "current_mean": 201713.2374,
+        "psi": 1.1323,
+        "ks_statistic": 0.2096,
+        "ks_pvalue": 0.0
+      },
+      "active_consumer_count": {
+        "status": "DRIFT_DETECTED",
+        "reference_n": 24544,
+        "current_n": 5260,
+        "reference_mean": 270.7275,
+        "current_mean": 360.1589,
+        "psi": 12.3965,
+        "ks_statistic": 0.9842,
+        "ks_pvalue": 0.0
+      }
+    }
+  },
+  "test_vs_train": {
+    "overall_status": "DRIFT_DETECTED",
+    "features": {
+      "total_consumption": {
+        "status": "DRIFT_DETECTED",
+        "reference_n": 24544,
+        "current_n": 5260,
+        "reference_mean": 184617.6044,
+        "current_mean": 240445.3464,
+        "psi": 0.9119,
+        "ks_statistic": 0.279,
+        "ks_pvalue": 0.0
+      },
+      "active_consumer_count": {
+        "status": "DRIFT_DETECTED",
+        "reference_n": 24544,
+        "current_n": 5260,
+        "reference_mean": 270.7275,
+        "current_mean": 369.762,
+        "psi": 12.3965,
+        "ks_statistic": 1.0,
+        "ks_pvalue": 0.0
+      }
+    }
+  }
+}

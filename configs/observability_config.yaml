@@ -1,0 +1,27 @@
+# EnergiCore Phase 6 Observability Configuration
+
+observability:
+  enabled: true
+  service_name: "energicore"
+  service_version: "0.6.0"
+
+  tracing:
+    enabled: true
+    exporter: "none"  # 'none' (in-process SDK spans) or 'otlp' when collector is attached
+    otlp_endpoint: null
+    sample_ratio: 1.0
+
+  metrics:
+    enabled: true
+    prometheus_enabled: true
+    export_interval_seconds: 30
+
+  logging:
+    format: "json"
+    level: "INFO"
+    redact_keys:
+      - "api_key"
+      - "token"
+      - "password"
+      - "secret"
+      - "authorization"

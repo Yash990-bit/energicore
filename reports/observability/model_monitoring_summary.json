@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-12-06T20:22:40.039089+00:00",
+  "git_commit": "f86bb5560712a796341b1f39f2298570ac977736",
+  "models": {
+    "lightgbm_direct": {
+      "status": "HEALTHY",
+      "reasons": [
+        "Recent forecast error and bias are within validation baseline tolerances."
+      ],
+      "recent_metrics": {
+        "n_samples": 5256,
+        "unit": "kWh",
+        "mae": 7922.1706,
+        "rmse": 11405.7022,
+        "wape_pct": 3.2938,
+        "smape_pct": 3.3237,
+        "bias": 417.812
+      },
+      "prediction_distribution": {
+        "n_samples": 5256,
+        "mean": 240934.9511,
+        "median": 242768.6509,
+        "std": 87541.7228,
+        "min": 98090.3805,
+        "p10": 133240.8345,
+        "p90": 367031.3067,
+        "max": 426721.3523
+      },
+      "baseline_comparison": {
+        "baseline_mae": 6694.9053,
+        "baseline_wape_pct": 3.3198,
+        "mae_ratio": 1.1833,
+        "wape_ratio": 0.9922,
+        "abs_bias_pct_of_mean": 0.1737
+      }
+    },
+    "timesfm_2p5_200m": {
+      "status": "HEALTHY",
+      "reasons": [
+        "Recent forecast error and bias are within validation baseline tolerances."
+      ],
+      "recent_metrics": {
+        "n_samples": 5256,
+        "unit": "kWh",
+        "mae": 7540.6819,
+        "rmse": 12588.8988,
+        "wape_pct": 3.1352,
+        "smape_pct": 3.1498,
+        "bias": -824.4171
+      },
+      "prediction_distribution": {
+        "n_samples": 5256,
+        "mean": 239692.722,
+        "median": 242361.2969,
+        "std": 86577.4122,
+        "min": 65881.9844,
+        "p10": 132240.125,
+        "p90": 362275.5625,
+        "max": 413336.75
+      },
+      "baseline_comparison": {
+        "baseline_mae": 5353.3043,
+        "baseline_wape_pct": 2.6545,
+        "mae_ratio": 1.4086,
+        "wape_ratio": 1.1811,
+        "abs_bias_pct_of_mean": 0.3428
+      }
+    },
+    "seasonal_naive_24h": {
+      "status": "HEALTHY",
+      "reasons": [
+        "Recent forecast error and bias are within validation baseline tolerances."
+      ],
+      "recent_metrics": {
+        "n_samples": 5256,
+        "unit": "kWh",
+        "mae": 8799.636,
+        "rmse": 14289.5166,
+        "wape_pct": 3.6586,
+        "smape_pct": 3.7536,
+        "bias": 29.1711
+      },
+      "prediction_distribution": {
+        "n_samples": 5256,
+        "mean": 240546.3102,
+        "median": 242043.8673,
+        "std": 87753.2065,
+        "min": 87875.1392,
+        "p10": 132965.6055,
+        "p90": 364898.7743,
+        "max": 432070.8367
+      },
+      "baseline_comparison": {
+        "baseline_mae": 7001.5957,
+        "baseline_wape_pct": 3.4718,
+        "mae_ratio": 1.2568,
+        "wape_ratio": 1.0538,
+        "abs_bias_pct_of_mean": 0.0121
+      }
+    }
+  }
+}

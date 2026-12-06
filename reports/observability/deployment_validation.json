@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-12-06T20:22:40.039089+00:00",
+  "dockerfile_exists": true,
+  "docker_compose_exists": true,
+  "prometheus_config_exists": true,
+  "grafana_dashboard_exists": true,
+  "profiles": {
+    "development": {
+      "environment": "development",
+      "host": "127.0.0.1",
+      "port": 8000,
+      "log_level": "INFO",
+      "otel_enabled": true,
+      "metrics_enabled": true,
+      "request_timeout_seconds": 60,
+      "subprocess_timeout_seconds": 120
+    },
+    "testing": {
+      "environment": "testing",
+      "host": "127.0.0.1",
+      "port": 8000,
+      "log_level": "WARNING",
+      "otel_enabled": true,
+      "metrics_enabled": true,
+      "request_timeout_seconds": 30,
+      "subprocess_timeout_seconds": 60
+    },
+    "production": {
+      "environment": "production",
+      "host": "0.0.0.0",
+      "port": 8000,
+      "log_level": "INFO",
+      "otel_enabled": true,
+      "metrics_enabled": true,
+      "request_timeout_seconds": 30,
+      "subprocess_timeout_seconds": 120
+    }
+  },
+  "health": {
+    "status": "healthy",
+    "liveness": {
+      "status": "alive",
+      "service": "energicore-api"
+    },
+    "readiness": {
+      "status": "ready",
+      "checks": {
+        "forecasting_config": true,
+        "target_dataset": true,
+        "split_metadata": true,
+        "lightgbm_model": true
+      }
+    },
+    "uncertainty_calibration_artifacts": 9,
+    "weather_provider_status": "unset_location_demand_only_fallback_active",
+    "observability_config": true
+  }
+}

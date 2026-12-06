@@ -1,0 +1,29 @@
+# EnergiCore Phase 6 Deployment Profiles Configuration
+
+deployment:
+  default_environment: "development"
+  profiles:
+    development:
+      host: "127.0.0.1"
+      port: 8000
+      log_level: "INFO"
+      otel_enabled: true
+      metrics_enabled: true
+      request_timeout_seconds: 60
+      subprocess_timeout_seconds: 120
+    testing:
+      host: "127.0.0.1"
+      port: 8000
+      log_level: "WARNING"
+      otel_enabled: true
+      metrics_enabled: true
+      request_timeout_seconds: 30
+      subprocess_timeout_seconds: 60
+    production:
+      host: "0.0.0.0"
+      port: 8000
+      log_level: "INFO"
+      otel_enabled: true
+      metrics_enabled: true
+      request_timeout_seconds: 30
+      subprocess_timeout_seconds: 120

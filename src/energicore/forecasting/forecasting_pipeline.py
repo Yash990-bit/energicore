@@ -247,9 +247,13 @@ def run_forecasting_pipeline(
             try:
                 tfm_cfg = cfg["models"]["timesfm"]
                 with tempfile.TemporaryDirectory() as tmp_dir:
+                    from energicore.observability.tracing import generate_correlation_id, traced_operation
+
+                    corr_id = generate_correlation_id()
                     env = os.environ.copy()
                     env.setdefault("HF_HUB_DISABLE_XET", "1")
                     env["PYTHONPATH"] = str(root / "src")
+                    env["ENERGICORE_CORRELATION_ID"] = corr_id
                     cmd = [
                         sys.executable,
                         "-m",
@@ -266,9 +270,14 @@ def run_forecasting_pipeline(
                         "--target-column", target_col,
                         "--target-unit", target_unit,
                     ]
-                    proc = subprocess.run(cmd, env=env, check=False)
-                    if proc.returncode != 0:
-                        raise RuntimeError(f"TimesFM subprocess exited with code {proc.returncode}")
+                    with traced_operation(
+                        "timesfm.subprocess",
+                        attributes={"forecast.model": "timesfm_2p5_200m", "correlation.id": corr_id},
+                    ) as span:
+                        proc = subprocess.run(cmd, env=env, check=False)
+                        span.set_attribute("subprocess.returncode", int(proc.returncode))
+                        if proc.returncode != 0:
+                            raise RuntimeError(f"TimesFM subprocess exited with code {proc.returncode}")
 
                     meta = json.loads((Path(tmp_dir) / "timesfm_meta.json").read_text(encoding="utf-8"))
                     tfm_name = meta["model_name"]

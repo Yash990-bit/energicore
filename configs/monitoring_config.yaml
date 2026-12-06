@@ -1,0 +1,27 @@
+# EnergiCore Phase 6 Model, Data Drift & Forecast Reliability Monitoring Configuration
+
+monitoring:
+  minimum_samples: 30
+
+  model_monitoring:
+    enabled: true
+    # Degradation thresholds expressed as relative multiplier over validation baseline MAE/WAPE
+    mae_degradation_multiplier: 1.50
+    wape_degradation_multiplier: 1.50
+    bias_warning_pct_of_mean: 5.0
+
+  data_drift:
+    enabled: true
+    psi_bins: 10
+    psi_warning_threshold: 0.10
+    psi_drift_threshold: 0.25
+    ks_alpha: 0.01
+
+  forecast_reliability:
+    enabled: true
+    nominal_coverage: 0.90
+    max_coverage_error_warning: 0.10
+    max_coverage_error_degraded: 0.20
+
+  paths:
+    reports_dir: "reports/observability"

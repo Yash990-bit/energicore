@@ -1,0 +1,41 @@
+services:
+  energicore-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: energicore-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENERGICORE_ENV=production
+      - ENERGICORE_LOG_LEVEL=INFO
+      - ENERGICORE_OTEL_ENABLED=true
+      - ENERGICORE_METRICS_ENABLED=true
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+      - ./models:/app/models:ro
+      - ./reports:/app/reports:ro
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: energicore-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - energicore-api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: energicore-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
