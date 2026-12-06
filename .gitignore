@@ -49,6 +49,8 @@ data/interim/*
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/split_metadata.json
+data/predictions/*
+models/trained/*
 
 # Logs
 *.log

@@ -1,0 +1,51 @@
+# EnergiCore Phase 2 Forecasting Configuration
+
+data:
+  target_path: "data/processed/hourly_aggregate_total.parquet"
+  split_metadata_path: "data/processed/split_metadata.json"
+  timestamp_column: "timestamp"
+  target_column: "total_consumption"
+  target_unit: "kWh"
+  frequency: "1h"
+
+forecasting:
+  horizon: 24
+  # Rolling-origin backtesting stride (24h = daily forecast origins at 00:00, etc.)
+  backtest_stride_hours: 24
+  min_history_hours: 168  # At least 1 week of history required before first origin
+
+features:
+  lags: [1, 2, 3, 6, 12, 24, 48, 72, 168]
+  rolling_windows: [6, 12, 24, 48, 168]
+  rolling_stats: ["mean", "std", "min", "max"]
+  calendar:
+    include_cyclical: true
+    include_annual_cyclical: true
+
+models:
+  random_seed: 42
+  moving_average_windows: [6, 12, 24, 168]
+  lightgbm:
+    n_estimators: 500
+    learning_rate: 0.05
+    num_leaves: 31
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_samples: 20
+    early_stopping_rounds: 50
+    n_jobs: 4
+  timesfm:
+    enabled: true
+    repo_id: "google/timesfm-2.5-200m-pytorch"
+    context_length: 512
+
+paths:
+  models_dir: "models/trained"
+  metadata_dir: "models/metadata"
+  predictions_dir: "data/predictions"
+  reports_dir: "reports/forecasting"
+  comparison_dir: "reports/model_comparison"
+  figures_dir: "reports/figures"
+
+logging:
+  level: "INFO"
