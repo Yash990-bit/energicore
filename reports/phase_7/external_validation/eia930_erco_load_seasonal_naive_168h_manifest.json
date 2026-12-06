@@ -1,0 +1,56 @@
+{
+  "experiment_id": "extval_eia930_erco_load_20261206T204957Z",
+  "timestamp": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "dataset_id": "eia930_erco_load",
+  "dataset_checksum": "39df61008b53e61a924b747c211d0f8b2fd3970dabb28ad54bfea6cfb0f3fb0c",
+  "configuration": {
+    "horizon": 24,
+    "stride_hours": 24
+  },
+  "model_name": "seasonal_naive_168h",
+  "model_params": {
+    "unit": "MW"
+  },
+  "feature_config": "history_only",
+  "horizon": 24,
+  "evaluation_origins": 108,
+  "train_period": {
+    "start": "2023-01-01 07:00:00",
+    "end": "2024-03-14 20:00:00",
+    "rows": 10526
+  },
+  "validation_period": {
+    "start": "2024-03-15 21:00:00",
+    "end": "2024-07-02 12:00:00",
+    "rows": 2608
+  },
+  "calibration_period": {
+    "start": "2024-07-03 13:00:00",
+    "end": "2024-09-13 14:00:00",
+    "rows": 1730
+  },
+  "test_period": {
+    "start": "2024-09-14 15:00:00",
+    "end": "2025-01-01 06:00:00",
+    "rows": 2608
+  },
+  "metrics": {
+    "n_samples": 2592,
+    "unit": "MW",
+    "mae": 4014.2785,
+    "rmse": 5218.5438,
+    "wape_pct": 7.947,
+    "smape_pct": 7.7266,
+    "bias": 647.8248,
+    "mase_24h": 1.6578,
+    "rmsse_24h": 1.5116
+  },
+  "sample_counts": {
+    "test_samples": 2592,
+    "calibration_samples": 1728
+  },
+  "status": "SUCCESS",
+  "warnings": [],
+  "failure_reason": null
+}

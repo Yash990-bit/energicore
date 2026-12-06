@@ -1,0 +1,48 @@
+# EnergiCore Phase 7 External Datasets Configuration
+
+external_datasets:
+  opsd_de_load:
+    adapter: "opsd"
+    dataset_id: "opsd_de_load"
+    series_id: "DE_load_actual_entsoe_transparency"
+    publisher: "Open Power System Data (OPSD)"
+    license: "CC-BY-4.0"
+    source_url: "https://data.open-power-system-data.org/time_series/2020-10-06/time_series_60min_singleindex.csv"
+    local_filename: "opsd_time_series_60min_singleindex.csv"
+    frequency: "1h"
+    unit: "MW"
+    timezone: "UTC"
+    local_timezone_reference: "Europe/Berlin"
+    aggregation_level: "national_transmission_grid"
+    geography: "Germany"
+    allow_negative: false
+    splits:
+      train_ratio: 0.60
+      validation_ratio: 0.15
+      calibration_ratio: 0.10
+      test_ratio: 0.15
+
+  eia930_erco_load:
+    adapter: "eia930"
+    dataset_id: "eia930_erco_load"
+    series_id: "ERCO"
+    publisher: "U.S. Energy Information Administration (EIA)"
+    license: "U.S. Government Work (Public Domain)"
+    source_urls:
+      - "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jan_Jun.csv"
+      - "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jul_Dec.csv"
+      - "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jan_Jun.csv"
+      - "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jul_Dec.csv"
+    local_dir: "eia930"
+    frequency: "1h"
+    unit: "MW"
+    timezone: "UTC"
+    local_timezone_reference: "America/Chicago"
+    aggregation_level: "balancing_authority_grid"
+    geography: "ERCOT (Texas, USA)"
+    allow_negative: false
+    splits:
+      train_ratio: 0.60
+      validation_ratio: 0.15
+      calibration_ratio: 0.10
+      test_ratio: 0.15

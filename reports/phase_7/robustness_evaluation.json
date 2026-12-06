@@ -1,0 +1,540 @@
+{
+  "generated_at": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "datasets": {
+    "opsd_de_load": {
+      "natural_distribution_shift_test_vs_train": {
+        "overall_status": "WARNING",
+        "features": {
+          "demand": {
+            "status": "WARNING",
+            "reference_n": 30240,
+            "current_n": 7536,
+            "reference_mean": 55740.7328,
+            "current_mean": 53490.857,
+            "psi": 0.1321,
+            "ks_statistic": 0.1252,
+            "ks_pvalue": 0.0
+          }
+        }
+      },
+      "simulated_stress_tests": {
+        "lightgbm_direct": {
+          "model_name": "lightgbm_direct",
+          "baseline": {
+            "n_samples": 360,
+            "unit": "MW",
+            "mae": 1107.2138,
+            "rmse": 1455.8559,
+            "wape_pct": 1.8333,
+            "smape_pct": 1.858,
+            "bias": -77.7372,
+            "status": "COMPLETED"
+          },
+          "baseline_failed_origins": 0,
+          "scenarios": {
+            "missing_1pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_1pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_10pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_10pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_block_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_block_24h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_24h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "delayed_input_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "delayed_input_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "demand_shift_plus_20pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "demand_shift_plus_20pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": 4952.0899,
+              "absolute_mae_degradation": 3844.8761,
+              "relative_mae_degradation_pct": 347.2569,
+              "perturbed_wape_pct": 8.1997,
+              "status": "COMPLETED"
+            },
+            "synthetic_peak_spike": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "synthetic_peak_spike",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": 4098.5982,
+              "absolute_mae_degradation": 2991.3844,
+              "relative_mae_degradation_pct": 270.1722,
+              "perturbed_wape_pct": 6.7865,
+              "status": "COMPLETED"
+            },
+            "gaussian_noise_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "gaussian_noise_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1107.2138,
+              "perturbed_mae": 1099.7229,
+              "absolute_mae_degradation": -7.4909,
+              "relative_mae_degradation_pct": -0.6766,
+              "perturbed_wape_pct": 1.8209,
+              "status": "COMPLETED"
+            }
+          }
+        },
+        "seasonal_naive_24h": {
+          "model_name": "seasonal_naive_24h",
+          "baseline": {
+            "n_samples": 360,
+            "unit": "MW",
+            "mae": 4120.1389,
+            "rmse": 6417.1786,
+            "wape_pct": 6.8222,
+            "smape_pct": 7.0592,
+            "bias": -114.8833,
+            "status": "COMPLETED"
+          },
+          "baseline_failed_origins": 0,
+          "scenarios": {
+            "missing_1pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_1pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 3,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": 3122.8681,
+              "absolute_mae_degradation": -997.2708,
+              "relative_mae_degradation_pct": -24.2048,
+              "perturbed_wape_pct": 5.2277,
+              "status": "PARTIAL_SAFE_FAILURE"
+            },
+            "missing_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 11,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": 3396.7083,
+              "absolute_mae_degradation": -723.4306,
+              "relative_mae_degradation_pct": -17.5584,
+              "perturbed_wape_pct": 5.568,
+              "status": "PARTIAL_SAFE_FAILURE"
+            },
+            "missing_10pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_10pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 14,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": 565.8333,
+              "absolute_mae_degradation": -3554.3056,
+              "relative_mae_degradation_pct": -86.2666,
+              "perturbed_wape_pct": 0.8763,
+              "status": "PARTIAL_SAFE_FAILURE"
+            },
+            "missing_block_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_block_24h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_24h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "delayed_input_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "delayed_input_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "demand_shift_plus_20pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "demand_shift_plus_20pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": 12762.2744,
+              "absolute_mae_degradation": 8642.1355,
+              "relative_mae_degradation_pct": 209.7535,
+              "perturbed_wape_pct": 21.1319,
+              "status": "COMPLETED"
+            },
+            "synthetic_peak_spike": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "synthetic_peak_spike",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": 5080.3014,
+              "absolute_mae_degradation": 960.1625,
+              "relative_mae_degradation_pct": 23.3041,
+              "perturbed_wape_pct": 8.412,
+              "status": "COMPLETED"
+            },
+            "gaussian_noise_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "gaussian_noise_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 4120.1389,
+              "perturbed_mae": 4147.2849,
+              "absolute_mae_degradation": 27.146,
+              "relative_mae_degradation_pct": 0.6589,
+              "perturbed_wape_pct": 6.8671,
+              "status": "COMPLETED"
+            }
+          }
+        }
+      }
+    },
+    "eia930_erco_load": {
+      "natural_distribution_shift_test_vs_train": {
+        "overall_status": "DRIFT_DETECTED",
+        "features": {
+          "demand": {
+            "status": "DRIFT_DETECTED",
+            "reference_n": 10526,
+            "current_n": 2608,
+            "reference_mean": 50373.6025,
+            "current_mean": 50486.8815,
+            "psi": 0.3208,
+            "ks_statistic": 0.1479,
+            "ks_pvalue": 0.0
+          }
+        }
+      },
+      "simulated_stress_tests": {
+        "lightgbm_direct": {
+          "model_name": "lightgbm_direct",
+          "baseline": {
+            "n_samples": 360,
+            "unit": "MW",
+            "mae": 1766.2551,
+            "rmse": 2532.9856,
+            "wape_pct": 2.9856,
+            "smape_pct": 2.9951,
+            "bias": 626.078,
+            "status": "COMPLETED"
+          },
+          "baseline_failed_origins": 0,
+          "scenarios": {
+            "missing_1pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_1pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_10pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_10pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_block_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_block_24h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_24h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "delayed_input_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "delayed_input_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "demand_shift_plus_20pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "demand_shift_plus_20pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": 9125.1775,
+              "absolute_mae_degradation": 7358.9224,
+              "relative_mae_degradation_pct": 416.6398,
+              "perturbed_wape_pct": 15.4246,
+              "status": "COMPLETED"
+            },
+            "synthetic_peak_spike": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "synthetic_peak_spike",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": 5408.4219,
+              "absolute_mae_degradation": 3642.1668,
+              "relative_mae_degradation_pct": 206.2084,
+              "perturbed_wape_pct": 9.142,
+              "status": "COMPLETED"
+            },
+            "gaussian_noise_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "gaussian_noise_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1766.2551,
+              "perturbed_mae": 1776.8531,
+              "absolute_mae_degradation": 10.598,
+              "relative_mae_degradation_pct": 0.6,
+              "perturbed_wape_pct": 3.0035,
+              "status": "COMPLETED"
+            }
+          }
+        },
+        "seasonal_naive_24h": {
+          "model_name": "seasonal_naive_24h",
+          "baseline": {
+            "n_samples": 360,
+            "unit": "MW",
+            "mae": 1834.2556,
+            "rmse": 2321.7121,
+            "wape_pct": 3.1005,
+            "smape_pct": 3.1189,
+            "bias": 563.6167,
+            "status": "COMPLETED"
+          },
+          "baseline_failed_origins": 0,
+          "scenarios": {
+            "missing_1pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_1pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 3,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": 1996.0417,
+              "absolute_mae_degradation": 161.7861,
+              "relative_mae_degradation_pct": 8.8203,
+              "perturbed_wape_pct": 3.3535,
+              "status": "PARTIAL_SAFE_FAILURE"
+            },
+            "missing_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 11,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": 1696.0,
+              "absolute_mae_degradation": -138.2556,
+              "relative_mae_degradation_pct": -7.5374,
+              "perturbed_wape_pct": 2.7173,
+              "status": "PARTIAL_SAFE_FAILURE"
+            },
+            "missing_10pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_10pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 14,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": 2767.3333,
+              "absolute_mae_degradation": 933.0777,
+              "relative_mae_degradation_pct": 50.8696,
+              "perturbed_wape_pct": 5.2189,
+              "status": "PARTIAL_SAFE_FAILURE"
+            },
+            "missing_block_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "missing_block_24h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "missing_block_24h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "delayed_input_6h": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "delayed_input_6h",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 15,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": null,
+              "absolute_mae_degradation": null,
+              "relative_mae_degradation_pct": null,
+              "perturbed_wape_pct": null,
+              "status": "SAFE_FAILURE_ALL_ORIGINS"
+            },
+            "demand_shift_plus_20pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "demand_shift_plus_20pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": 12508.3183,
+              "absolute_mae_degradation": 10674.0627,
+              "relative_mae_degradation_pct": 581.9289,
+              "perturbed_wape_pct": 21.1432,
+              "status": "COMPLETED"
+            },
+            "synthetic_peak_spike": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "synthetic_peak_spike",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": 2860.0319,
+              "absolute_mae_degradation": 1025.7763,
+              "relative_mae_degradation_pct": 55.9233,
+              "perturbed_wape_pct": 4.8344,
+              "status": "COMPLETED"
+            },
+            "gaussian_noise_5pct": {
+              "scenario_type": "SIMULATED_STRESS_TEST",
+              "scenario": "gaussian_noise_5pct",
+              "origins_tested": 15,
+              "failed_origins_safely_caught": 0,
+              "baseline_mae": 1834.2556,
+              "perturbed_mae": 1851.3503,
+              "absolute_mae_degradation": 17.0947,
+              "relative_mae_degradation_pct": 0.932,
+              "perturbed_wape_pct": 3.1294,
+              "status": "COMPLETED"
+            }
+          }
+        }
+      }
+    }
+  }
+}

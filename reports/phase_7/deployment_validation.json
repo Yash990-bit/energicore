@@ -1,0 +1,7 @@
+{
+  "generated_at": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "static_config_validation": "PASS",
+  "docker_compose_runtime_validation": "DEFERRED",
+  "reason": "Docker Compose CLI/daemon unavailable locally: WARNING: Error loading config file: open /Users/yashraghubanshi/.docker/config.json: operation not permitted\ndocker: unknown command: docker compose\n\nRun 'docker --help' for more information"
+}

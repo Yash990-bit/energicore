@@ -1,0 +1,56 @@
+{
+  "experiment_id": "extval_opsd_de_load_20261206T204651Z",
+  "timestamp": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "dataset_id": "opsd_de_load",
+  "dataset_checksum": "6a7f2bc571314cbf9c321cc03437691cd4be95c3a6f075e60ff99e8035c704c8",
+  "configuration": {
+    "horizon": 24,
+    "stride_hours": 24
+  },
+  "model_name": "naive",
+  "model_params": {
+    "unit": "MW"
+  },
+  "feature_config": "history_only",
+  "horizon": 24,
+  "evaluation_origins": 314,
+  "train_period": {
+    "start": "2015-01-01 00:00:00",
+    "end": "2018-06-13 23:00:00",
+    "rows": 30240
+  },
+  "validation_period": {
+    "start": "2018-06-15 00:00:00",
+    "end": "2019-04-24 23:00:00",
+    "rows": 7536
+  },
+  "calibration_period": {
+    "start": "2019-04-26 00:00:00",
+    "end": "2019-11-20 23:00:00",
+    "rows": 5016
+  },
+  "test_period": {
+    "start": "2019-11-22 00:00:00",
+    "end": "2020-09-30 23:00:00",
+    "rows": 7536
+  },
+  "metrics": {
+    "n_samples": 7536,
+    "unit": "MW",
+    "mae": 10259.4005,
+    "rmse": 12613.6013,
+    "wape_pct": 19.1797,
+    "smape_pct": 20.1359,
+    "bias": -9638.564,
+    "mase_24h": 2.2723,
+    "rmsse_24h": 1.8026
+  },
+  "sample_counts": {
+    "test_samples": 7536,
+    "calibration_samples": 5016
+  },
+  "status": "SUCCESS",
+  "warnings": [],
+  "failure_reason": null
+}

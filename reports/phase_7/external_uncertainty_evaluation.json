@@ -1,0 +1,442 @@
+{
+  "generated_at": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "datasets": {
+    "opsd_de_load": {
+      "lightgbm_direct": {
+        "calibration_origins": 209,
+        "overall_by_coverage": {
+          "0.80": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.8,
+            "picp": 0.6906,
+            "calibration_error": 0.1094,
+            "mpiw": 3349.7465,
+            "nmpiw": 0.0768,
+            "interval_score": 7762.4031
+          },
+          "0.90": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.8221,
+            "calibration_error": 0.0779,
+            "mpiw": 4683.4463,
+            "nmpiw": 0.1073,
+            "interval_score": 10344.1323
+          },
+          "0.95": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.95,
+            "picp": 0.9202,
+            "calibration_error": 0.0298,
+            "mpiw": 6980.5978,
+            "nmpiw": 0.16,
+            "interval_score": 12603.2272
+          }
+        },
+        "peak_regime_coverage_90": {
+          "LOW": {
+            "status": "EVALUATED",
+            "n_samples": 7094,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.816,
+            "calibration_error": 0.084,
+            "mpiw": 4664.3465,
+            "nmpiw": 0.1221,
+            "interval_score": 10615.3727
+          },
+          "MODERATE": {
+            "status": "EVALUATED",
+            "n_samples": 334,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9311,
+            "calibration_error": 0.0311,
+            "mpiw": 5005.2556,
+            "nmpiw": 2.048,
+            "interval_score": 5951.5906
+          },
+          "HIGH": {
+            "status": "EVALUATED",
+            "n_samples": 98,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.8878,
+            "calibration_error": 0.0122,
+            "mpiw": 4957.7702,
+            "nmpiw": 2.664,
+            "interval_score": 6191.2994
+          },
+          "CRITICAL": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 10,
+            "min_required": 30
+          }
+        }
+      },
+      "seasonal_naive_24h": {
+        "calibration_origins": 209,
+        "overall_by_coverage": {
+          "0.80": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.8,
+            "picp": 0.8583,
+            "calibration_error": 0.0583,
+            "mpiw": 19192.9167,
+            "nmpiw": 0.4399,
+            "interval_score": 22426.3349
+          },
+          "0.90": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9593,
+            "calibration_error": 0.0593,
+            "mpiw": 25217.4167,
+            "nmpiw": 0.578,
+            "interval_score": 26226.793
+          },
+          "0.95": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.95,
+            "picp": 0.9797,
+            "calibration_error": 0.0297,
+            "mpiw": 27419.8333,
+            "nmpiw": 0.6285,
+            "interval_score": 28295.4597
+          }
+        },
+        "peak_regime_coverage_90": {
+          "LOW": {
+            "status": "EVALUATED",
+            "n_samples": 7094,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9619,
+            "calibration_error": 0.0619,
+            "mpiw": 24784.4446,
+            "nmpiw": 0.6486,
+            "interval_score": 25715.0789
+          },
+          "MODERATE": {
+            "status": "EVALUATED",
+            "n_samples": 334,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.8952,
+            "calibration_error": 0.0048,
+            "mpiw": 32100.3234,
+            "nmpiw": 13.1343,
+            "interval_score": 34970.5629
+          },
+          "HIGH": {
+            "status": "EVALUATED",
+            "n_samples": 98,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9796,
+            "calibration_error": 0.0796,
+            "mpiw": 32541.8367,
+            "nmpiw": 17.4862,
+            "interval_score": 33012.0408
+          },
+          "CRITICAL": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 10,
+            "min_required": 30
+          }
+        }
+      },
+      "timesfm_2p5_200m": {
+        "calibration_origins": 209,
+        "overall_by_coverage": {
+          "0.80": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.8,
+            "picp": 0.8112,
+            "calibration_error": 0.0112,
+            "mpiw": 10279.669,
+            "nmpiw": 0.2356,
+            "interval_score": 15607.1885
+          },
+          "0.90": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.899,
+            "calibration_error": 0.001,
+            "mpiw": 14619.5863,
+            "nmpiw": 0.3351,
+            "interval_score": 19532.9697
+          },
+          "0.95": {
+            "n_samples": 7536,
+            "unit": "MW",
+            "nominal_coverage": 0.95,
+            "picp": 0.9569,
+            "calibration_error": 0.0069,
+            "mpiw": 19777.5222,
+            "nmpiw": 0.4533,
+            "interval_score": 22868.0178
+          }
+        },
+        "peak_regime_coverage_90": {
+          "LOW": {
+            "status": "EVALUATED",
+            "n_samples": 7094,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.8951,
+            "calibration_error": 0.0049,
+            "mpiw": 14371.9852,
+            "nmpiw": 0.3761,
+            "interval_score": 19475.1363
+          },
+          "MODERATE": {
+            "status": "EVALUATED",
+            "n_samples": 334,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9521,
+            "calibration_error": 0.0521,
+            "mpiw": 18597.244,
+            "nmpiw": 7.6093,
+            "interval_score": 21057.9787
+          },
+          "HIGH": {
+            "status": "EVALUATED",
+            "n_samples": 98,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 1.0,
+            "calibration_error": 0.1,
+            "mpiw": 18645.9444,
+            "nmpiw": 10.0193,
+            "interval_score": 18645.9444
+          },
+          "CRITICAL": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 10,
+            "min_required": 30
+          }
+        }
+      }
+    },
+    "eia930_erco_load": {
+      "lightgbm_direct": {
+        "calibration_origins": 72,
+        "overall_by_coverage": {
+          "0.80": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.8,
+            "picp": 0.7766,
+            "calibration_error": 0.0234,
+            "mpiw": 6325.3766,
+            "nmpiw": 0.1588,
+            "interval_score": 9752.0376
+          },
+          "0.90": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.8769,
+            "calibration_error": 0.0231,
+            "mpiw": 8547.8108,
+            "nmpiw": 0.2146,
+            "interval_score": 12072.8304
+          },
+          "0.95": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.95,
+            "picp": 0.934,
+            "calibration_error": 0.016,
+            "mpiw": 11206.4544,
+            "nmpiw": 0.2813,
+            "interval_score": 14863.984
+          }
+        },
+        "peak_regime_coverage_90": {
+          "LOW": {
+            "status": "EVALUATED",
+            "n_samples": 2522,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.8743,
+            "calibration_error": 0.0257,
+            "mpiw": 8454.7155,
+            "nmpiw": 0.2588,
+            "interval_score": 12040.2952
+          },
+          "MODERATE": {
+            "status": "EVALUATED",
+            "n_samples": 70,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9714,
+            "calibration_error": 0.0714,
+            "mpiw": 11901.9009,
+            "nmpiw": 1.6892,
+            "interval_score": 13245.0274
+          },
+          "HIGH": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 0,
+            "min_required": 30
+          },
+          "CRITICAL": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 0,
+            "min_required": 30
+          }
+        }
+      },
+      "seasonal_naive_24h": {
+        "calibration_origins": 72,
+        "overall_by_coverage": {
+          "0.80": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.8,
+            "picp": 0.8337,
+            "calibration_error": 0.0337,
+            "mpiw": 6675.1667,
+            "nmpiw": 0.1676,
+            "interval_score": 9892.7785
+          },
+          "0.90": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9286,
+            "calibration_error": 0.0286,
+            "mpiw": 10060.0833,
+            "nmpiw": 0.2526,
+            "interval_score": 12941.3333
+          },
+          "0.95": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.95,
+            "picp": 0.9742,
+            "calibration_error": 0.0242,
+            "mpiw": 15290.9167,
+            "nmpiw": 0.3839,
+            "interval_score": 17498.3858
+          }
+        },
+        "peak_regime_coverage_90": {
+          "LOW": {
+            "status": "EVALUATED",
+            "n_samples": 2522,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9266,
+            "calibration_error": 0.0266,
+            "mpiw": 10034.8097,
+            "nmpiw": 0.3071,
+            "interval_score": 12996.0309
+          },
+          "MODERATE": {
+            "status": "EVALUATED",
+            "n_samples": 70,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 1.0,
+            "calibration_error": 0.1,
+            "mpiw": 10970.6571,
+            "nmpiw": 1.557,
+            "interval_score": 10970.6571
+          },
+          "HIGH": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 0,
+            "min_required": 30
+          },
+          "CRITICAL": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 0,
+            "min_required": 30
+          }
+        }
+      },
+      "timesfm_2p5_200m": {
+        "calibration_origins": 72,
+        "overall_by_coverage": {
+          "0.80": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.8,
+            "picp": 0.8079,
+            "calibration_error": 0.0079,
+            "mpiw": 6234.6976,
+            "nmpiw": 0.1565,
+            "interval_score": 9148.2271
+          },
+          "0.90": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9078,
+            "calibration_error": 0.0078,
+            "mpiw": 8948.5677,
+            "nmpiw": 0.2247,
+            "interval_score": 11837.4899
+          },
+          "0.95": {
+            "n_samples": 2592,
+            "unit": "MW",
+            "nominal_coverage": 0.95,
+            "picp": 0.9549,
+            "calibration_error": 0.0049,
+            "mpiw": 12666.3629,
+            "nmpiw": 0.318,
+            "interval_score": 15242.471
+          }
+        },
+        "peak_regime_coverage_90": {
+          "LOW": {
+            "status": "EVALUATED",
+            "n_samples": 2522,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9056,
+            "calibration_error": 0.0056,
+            "mpiw": 8918.3674,
+            "nmpiw": 0.273,
+            "interval_score": 11879.2203
+          },
+          "MODERATE": {
+            "status": "EVALUATED",
+            "n_samples": 70,
+            "unit": "MW",
+            "nominal_coverage": 0.9,
+            "picp": 0.9857,
+            "calibration_error": 0.0857,
+            "mpiw": 10036.6433,
+            "nmpiw": 1.4244,
+            "interval_score": 10334.0049
+          },
+          "HIGH": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 0,
+            "min_required": 30
+          },
+          "CRITICAL": {
+            "status": "INSUFFICIENT_SAMPLES",
+            "n_samples": 0,
+            "min_required": 30
+          }
+        }
+      }
+    }
+  }
+}

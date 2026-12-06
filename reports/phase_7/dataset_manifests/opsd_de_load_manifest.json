@@ -1,0 +1,33 @@
+{
+  "dataset_id": "opsd_de_load",
+  "series_id": "DE_load_actual_entsoe_transparency",
+  "source_url": "https://data.open-power-system-data.org/time_series/2020-10-06/time_series_60min_singleindex.csv",
+  "publisher": "Open Power System Data (OPSD)",
+  "license": "CC-BY-4.0",
+  "download_timestamp": "2026-12-06T20:38:21.355993+00:00",
+  "observation_start": "2015-01-01 00:00:00",
+  "observation_end": "2020-09-30 23:00:00",
+  "sampling_frequency": "1h",
+  "measurement_unit": "MW",
+  "timezone": "UTC",
+  "aggregation_level": "national_transmission_grid",
+  "geography": "Germany",
+  "n_observations": 50400,
+  "n_finite_observations": 50400,
+  "missing_value_count": 0,
+  "missing_timestamp_count": 0,
+  "duplicate_count": 0,
+  "invalid_value_count": 0,
+  "cleaning_operations": [
+    "normalized_timestamps_to_utc_naive",
+    "trimmed_leading_trailing_inactive_nans"
+  ],
+  "checksum_sha256": "6a7f2bc571314cbf9c321cc03437691cd4be95c3a6f075e60ff99e8035c704c8",
+  "notes": {
+    "local_timezone_reference": "Europe/Berlin",
+    "dst_transitions": {
+      "spring_forward_23h_days": 6,
+      "fall_back_25h_days": 5
+    }
+  }
+}

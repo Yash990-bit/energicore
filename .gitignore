@@ -50,6 +50,8 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/split_metadata.json
 data/predictions/*
+data/external/*
+!data/external/.gitkeep
 models/trained/*
 
 # Logs

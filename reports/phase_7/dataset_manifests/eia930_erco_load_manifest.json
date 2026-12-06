@@ -1,0 +1,36 @@
+{
+  "dataset_id": "eia930_erco_load",
+  "series_id": "ERCO",
+  "source_url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jan_Jun.csv; https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jul_Dec.csv; https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jan_Jun.csv; https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2024_Jul_Dec.csv",
+  "publisher": "U.S. Energy Information Administration (EIA)",
+  "license": "U.S. Government Work (Public Domain)",
+  "download_timestamp": "2026-12-06T20:38:33.443224+00:00",
+  "observation_start": "2023-01-01 07:00:00",
+  "observation_end": "2025-01-01 06:00:00",
+  "sampling_frequency": "1h",
+  "measurement_unit": "MW",
+  "timezone": "UTC (hour-ending)",
+  "aggregation_level": "balancing_authority_grid",
+  "geography": "ERCOT (Texas, USA)",
+  "n_observations": 17544,
+  "n_finite_observations": 17544,
+  "missing_value_count": 0,
+  "missing_timestamp_count": 0,
+  "duplicate_count": 0,
+  "invalid_value_count": 0,
+  "cleaning_operations": [
+    "normalized_timestamps_to_utc_naive"
+  ],
+  "checksum_sha256": "39df61008b53e61a924b747c211d0f8b2fd3970dabb28ad54bfea6cfb0f3fb0c",
+  "notes": {
+    "local_timezone_reference": "America/Chicago",
+    "hour_ending_convention": true,
+    "dst_fallback_hour_25_rows": 2,
+    "file_sha256s": {
+      "EIA930_BALANCE_2023_Jan_Jun.csv": "a0e14e9c07ab4cc1de3e384c7be890b0c61d9de3fe04ad3ae5ec739f1f35ec1b",
+      "EIA930_BALANCE_2023_Jul_Dec.csv": "c719fc1b513eec8982ce209b6e3173fc64b2d0d243f83d3bf0d8d1adf6222de2",
+      "EIA930_BALANCE_2024_Jan_Jun.csv": "26768c495c3ba987e29d79df2e40d4e741f9dbcff086f53c12ff774465756a10",
+      "EIA930_BALANCE_2024_Jul_Dec.csv": "a602a8e577cfdd2fa3083413eaa4dd8ba7f0d2b26a2986f8f6d22917465ea49f"
+    }
+  }
+}

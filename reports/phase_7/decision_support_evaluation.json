@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "evaluation_type": "deterministic_decision_support_simulation",
+  "human_operator_validation": false,
+  "all_scenarios_passed": true,
+  "scenarios": {
+    "scenario_a_upcoming_peak": {
+      "scenario_id": "scenario_a_upcoming_peak",
+      "risk_classification": "CRITICAL",
+      "uncertainty_communication": "24h conformal interval width=6200.0 MW",
+      "advisory_recommendation": "Review expected peak (78500.0) at +14h against critical threshold (75000.0).",
+      "autonomous_control_issued": false,
+      "expected_checks_passed": true
+    },
+    "scenario_b_high_uncertainty": {
+      "scenario_id": "scenario_b_high_uncertainty",
+      "uncertainty_classification": "WARNING",
+      "affected_horizons": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "limitations_note": "Empirical PICP (0.7806) deviates from nominal (0.90) by 0.1194.",
+      "advisory_recommendation": "Exercise operator caution on affected horizons; nominal coverage is not guaranteed under shift.",
+      "autonomous_control_issued": false,
+      "expected_checks_passed": true
+    },
+    "scenario_c_data_drift": {
+      "scenario_id": "scenario_c_data_drift",
+      "drift_classification": "DRIFT_DETECTED",
+      "affected_feature": "total_consumption",
+      "model_degraded": false,
+      "interpretation": "Distribution shift detected while model error remains within baseline tolerance.",
+      "advisory_recommendation": "Investigate 'total_consumption' shift (PSI=0.91); continue monitoring delayed actuals.",
+      "autonomous_control_issued": false,
+      "expected_checks_passed": true
+    },
+    "scenario_d_missing_or_delayed_data": {
+      "scenario_id": "scenario_d_missing_or_delayed_data",
+      "data_quality_status": "DEGRADED_INPUT",
+      "missing_hours": 6,
+      "fallback_active": true,
+      "advisory_recommendation": "Inspect incoming telemetry feed (6h missing); demand-only/safe fallback active.",
+      "autonomous_control_issued": false,
+      "expected_checks_passed": true
+    },
+    "scenario_e_extreme_demand_event": {
+      "scenario_id": "scenario_e_extreme_demand_event",
+      "peak_risk": "CRITICAL",
+      "confidence_limitation": "Historical extreme-regime coverage is 40.00%; intervals may under-cover.",
+      "advisory_recommendation": "Escalate extreme demand event for operator review with explicit under-coverage caveat.",
+      "autonomous_control_issued": false,
+      "expected_checks_passed": true
+    }
+  },
+  "dimensions": {
+    "forecast_usefulness": {
+      "status": "PASS",
+      "evidence": "Cross-dataset rolling backtests with WAPE/MASE/RMSSE"
+    },
+    "peak_awareness": {
+      "status": "PASS",
+      "evidence": "24h peak magnitude, timing, and train-fitted thresholds"
+    },
+    "uncertainty_communication": {
+      "status": "PASS",
+      "evidence": "Empirical vs nominal coverage gap explicitly surfaced"
+    },
+    "drift_awareness": {
+      "status": "PASS",
+      "evidence": "PSI/KS drift separated from model degradation"
+    },
+    "data_quality": {
+      "status": "PASS",
+      "evidence": "Missingness, duplicates, and DST exposed without silent interpolation"
+    },
+    "alert_quality": {
+      "status": "PASS",
+      "evidence": "Cooldown deduplication and lead-time tracking"
+    },
+    "explainability": {
+      "status": "PASS",
+      "evidence": "Deterministic advisory rationale and thresholds"
+    },
+    "reliability": {
+      "status": "PASS",
+      "evidence": "Safe fallback on missing inputs and isolated TimesFM subprocess"
+    },
+    "reproducibility": {
+      "status": "PASS",
+      "evidence": "Experiment manifests, SHA-256 dataset checksums, seeded runs"
+    }
+  }
+}

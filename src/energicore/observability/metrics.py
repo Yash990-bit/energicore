@@ -72,6 +72,20 @@ class ObservabilityMetrics:
             registry=self.registry,
         )
 
+        # Phase 7 offline external validation metrics (bounded labels, separate from HTTP traffic)
+        self.external_validation_runs_total = Counter(
+            "energicore_external_validation_runs_total",
+            "Offline external validation runs by dataset, model, and status",
+            ["dataset", "model", "status"],
+            registry=self.registry,
+        )
+        self.external_validation_duration_seconds = Histogram(
+            "energicore_external_validation_duration_seconds",
+            "Offline external validation execution duration in seconds",
+            ["dataset"],
+            registry=self.registry,
+        )
+
     def record_http_request(self, method: str, route: str, status_code: int, duration_s: float) -> None:
         self.http_requests_total.labels(
             method=method, route=route, status_code=str(status_code)

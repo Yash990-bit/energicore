@@ -1,0 +1,30 @@
+{
+  "datasets": {
+    "opsd_de_load": {
+      "status": "SUCCESS",
+      "series_id": "DE_load_actual_entsoe_transparency",
+      "n_observations": 50400,
+      "n_finite_observations": 50400,
+      "missing_value_count": 0,
+      "observation_start": "2015-01-01 00:00:00",
+      "observation_end": "2020-09-30 23:00:00",
+      "unit": "MW",
+      "license": "CC-BY-4.0",
+      "checksum_sha256": "6a7f2bc571314cbf9c321cc03437691cd4be95c3a6f075e60ff99e8035c704c8",
+      "manifest_path": "reports/phase_7/dataset_manifests/opsd_de_load_manifest.json"
+    },
+    "eia930_erco_load": {
+      "status": "SUCCESS",
+      "series_id": "ERCO",
+      "n_observations": 17544,
+      "n_finite_observations": 17544,
+      "missing_value_count": 0,
+      "observation_start": "2023-01-01 07:00:00",
+      "observation_end": "2025-01-01 06:00:00",
+      "unit": "MW",
+      "license": "U.S. Government Work (Public Domain)",
+      "checksum_sha256": "39df61008b53e61a924b747c211d0f8b2fd3970dabb28ad54bfea6cfb0f3fb0c",
+      "manifest_path": "reports/phase_7/dataset_manifests/eia930_erco_load_manifest.json"
+    }
+  }
+}

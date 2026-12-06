@@ -318,6 +318,36 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Uncertainty evaluation report not found.")
         return json.loads(eval_json.read_text(encoding="utf-8"))
 
+    def _load_phase7_report(filename: str) -> dict[str, Any]:
+        report_path = root / "reports" / "phase_7" / filename
+        if not report_path.exists():
+            raise HTTPException(status_code=404, detail=f"Phase 7 report '{filename}' not found.")
+        return json.loads(report_path.read_text(encoding="utf-8"))
+
+    @app.get("/validation/status")
+    def validation_status() -> dict[str, Any]:
+        return _load_phase7_report("phase_7_acceptance_audit.json")
+
+    @app.get("/validation/datasets")
+    def validation_datasets() -> dict[str, Any]:
+        return _load_phase7_report("external_dataset_summary.json")
+
+    @app.get("/validation/summary")
+    def validation_summary() -> dict[str, Any]:
+        return _load_phase7_report("cross_dataset_benchmark.json")
+
+    @app.get("/validation/robustness")
+    def validation_robustness() -> dict[str, Any]:
+        return _load_phase7_report("robustness_evaluation.json")
+
+    @app.get("/validation/reliability")
+    def validation_reliability() -> dict[str, Any]:
+        return _load_phase7_report("external_uncertainty_evaluation.json")
+
+    @app.get("/validation/peak-performance")
+    def validation_peak_performance() -> dict[str, Any]:
+        return _load_phase7_report("peak_evaluation.json")
+
     return app
 
 

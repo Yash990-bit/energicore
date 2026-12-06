@@ -1,0 +1,242 @@
+{
+  "generated_at": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "datasets": {
+    "opsd_de_load": {
+      "lightgbm_direct": {
+        "n_origins_evaluated": 314,
+        "unit": "MW",
+        "thresholds_fitted_on_train": {
+          "moderate_p75": 70144.5,
+          "high_p90": 72593.2,
+          "critical_p97": 74478.95
+        },
+        "peak_magnitude_mae": 1627.8907,
+        "peak_magnitude_bias": 852.3006,
+        "peak_timing_mae_hours": 1.2389,
+        "elevated_peak_event_counts": {
+          "tp": 12,
+          "fp": 8,
+          "fn": 13,
+          "tn": 281
+        },
+        "elevated_peak_precision": 0.6,
+        "elevated_peak_recall": 0.48,
+        "elevated_peak_f1": 0.5333,
+        "mean_alert_lead_time_hours": 13.1667,
+        "peak_interval_coverage": 0.828,
+        "predicted_risk_distribution": {
+          "LOW": 251,
+          "MODERATE": 43,
+          "HIGH": 20,
+          "CRITICAL": 0
+        },
+        "alert_lifecycle_summary": {
+          "alerts_emitted": 20,
+          "suppressed_duplicates": 0,
+          "duplicate_suppression_rate_pct": 0.0,
+          "by_severity": {
+            "HIGH": 20
+          },
+          "by_type": {
+            "PEAK_LOAD_WARNING": 20
+          }
+        }
+      },
+      "seasonal_naive_24h": {
+        "n_origins_evaluated": 314,
+        "unit": "MW",
+        "thresholds_fitted_on_train": {
+          "moderate_p75": 70144.5,
+          "high_p90": 72593.2,
+          "critical_p97": 74478.95
+        },
+        "peak_magnitude_mae": 4718.1051,
+        "peak_magnitude_bias": 16.0096,
+        "peak_timing_mae_hours": 1.6083,
+        "elevated_peak_event_counts": {
+          "tp": 13,
+          "fp": 12,
+          "fn": 12,
+          "tn": 277
+        },
+        "elevated_peak_precision": 0.52,
+        "elevated_peak_recall": 0.52,
+        "elevated_peak_f1": 0.52,
+        "mean_alert_lead_time_hours": 12.4615,
+        "peak_interval_coverage": null,
+        "predicted_risk_distribution": {
+          "LOW": 251,
+          "MODERATE": 38,
+          "HIGH": 19,
+          "CRITICAL": 6
+        },
+        "alert_lifecycle_summary": {
+          "alerts_emitted": 25,
+          "suppressed_duplicates": 0,
+          "duplicate_suppression_rate_pct": 0.0,
+          "by_severity": {
+            "HIGH": 19,
+            "CRITICAL": 6
+          },
+          "by_type": {
+            "PEAK_LOAD_WARNING": 19,
+            "PEAK_LOAD_CRITICAL": 6
+          }
+        }
+      },
+      "timesfm_2p5_200m": {
+        "n_origins_evaluated": 314,
+        "unit": "MW",
+        "thresholds_fitted_on_train": {
+          "moderate_p75": 70144.5,
+          "high_p90": 72593.2,
+          "critical_p97": 74478.95
+        },
+        "peak_magnitude_mae": 3708.9816,
+        "peak_magnitude_bias": -23.1975,
+        "peak_timing_mae_hours": 1.5255,
+        "elevated_peak_event_counts": {
+          "tp": 10,
+          "fp": 9,
+          "fn": 15,
+          "tn": 280
+        },
+        "elevated_peak_precision": 0.5263,
+        "elevated_peak_recall": 0.4,
+        "elevated_peak_f1": 0.4545,
+        "mean_alert_lead_time_hours": 11.7,
+        "peak_interval_coverage": null,
+        "predicted_risk_distribution": {
+          "LOW": 268,
+          "MODERATE": 27,
+          "HIGH": 12,
+          "CRITICAL": 7
+        },
+        "alert_lifecycle_summary": {
+          "alerts_emitted": 19,
+          "suppressed_duplicates": 0,
+          "duplicate_suppression_rate_pct": 0.0,
+          "by_severity": {
+            "HIGH": 12,
+            "CRITICAL": 7
+          },
+          "by_type": {
+            "PEAK_LOAD_WARNING": 12,
+            "PEAK_LOAD_CRITICAL": 7
+          }
+        }
+      }
+    },
+    "eia930_erco_load": {
+      "lightgbm_direct": {
+        "n_origins_evaluated": 108,
+        "unit": "MW",
+        "thresholds_fitted_on_train": {
+          "moderate_p75": 70829.0,
+          "high_p90": 80565.0,
+          "critical_p97": 84153.64
+        },
+        "peak_magnitude_mae": 3186.6564,
+        "peak_magnitude_bias": -1973.8907,
+        "peak_timing_mae_hours": 2.8796,
+        "elevated_peak_event_counts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 108
+        },
+        "elevated_peak_precision": null,
+        "elevated_peak_recall": null,
+        "elevated_peak_f1": null,
+        "mean_alert_lead_time_hours": null,
+        "peak_interval_coverage": 0.7407,
+        "predicted_risk_distribution": {
+          "LOW": 95,
+          "MODERATE": 13,
+          "HIGH": 0,
+          "CRITICAL": 0
+        },
+        "alert_lifecycle_summary": {
+          "alerts_emitted": 0,
+          "suppressed_duplicates": 0,
+          "duplicate_suppression_rate_pct": 0.0,
+          "by_severity": {},
+          "by_type": {}
+        }
+      },
+      "seasonal_naive_24h": {
+        "n_origins_evaluated": 108,
+        "unit": "MW",
+        "thresholds_fitted_on_train": {
+          "moderate_p75": 70829.0,
+          "high_p90": 80565.0,
+          "critical_p97": 84153.64
+        },
+        "peak_magnitude_mae": 2291.6759,
+        "peak_magnitude_bias": 214.6944,
+        "peak_timing_mae_hours": 3.3056,
+        "elevated_peak_event_counts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 108
+        },
+        "elevated_peak_precision": null,
+        "elevated_peak_recall": null,
+        "elevated_peak_f1": null,
+        "mean_alert_lead_time_hours": null,
+        "peak_interval_coverage": null,
+        "predicted_risk_distribution": {
+          "LOW": 91,
+          "MODERATE": 17,
+          "HIGH": 0,
+          "CRITICAL": 0
+        },
+        "alert_lifecycle_summary": {
+          "alerts_emitted": 0,
+          "suppressed_duplicates": 0,
+          "duplicate_suppression_rate_pct": 0.0,
+          "by_severity": {},
+          "by_type": {}
+        }
+      },
+      "timesfm_2p5_200m": {
+        "n_origins_evaluated": 108,
+        "unit": "MW",
+        "thresholds_fitted_on_train": {
+          "moderate_p75": 70829.0,
+          "high_p90": 80565.0,
+          "critical_p97": 84153.64
+        },
+        "peak_magnitude_mae": 2304.0595,
+        "peak_magnitude_bias": -181.0057,
+        "peak_timing_mae_hours": 2.0278,
+        "elevated_peak_event_counts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 108
+        },
+        "elevated_peak_precision": null,
+        "elevated_peak_recall": null,
+        "elevated_peak_f1": null,
+        "mean_alert_lead_time_hours": null,
+        "peak_interval_coverage": null,
+        "predicted_risk_distribution": {
+          "LOW": 96,
+          "MODERATE": 12,
+          "HIGH": 0,
+          "CRITICAL": 0
+        },
+        "alert_lifecycle_summary": {
+          "alerts_emitted": 0,
+          "suppressed_duplicates": 0,
+          "duplicate_suppression_rate_pct": 0.0,
+          "by_severity": {},
+          "by_type": {}
+        }
+      }
+    }
+  }
+}

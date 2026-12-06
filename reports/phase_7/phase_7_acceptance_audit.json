@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-06T20:46:47.463685+00:00",
+  "git_commit": "7ec7bd734e10a5d8098d96f5f40dd874e9411372",
+  "datasets_validated": [
+    "opsd_de_load",
+    "eia930_erco_load"
+  ],
+  "criteria": {
+    "external_data_validated": "PASS",
+    "data_provenance_and_manifests": "PASS",
+    "temporal_integrity_4way_splits": "PASS",
+    "cross_dataset_benchmarking": "PASS",
+    "distribution_shift_and_robustness": "PASS",
+    "peak_and_alert_evaluation": "PASS",
+    "external_uncertainty_validation": "PASS",
+    "decision_support_simulation": "PASS",
+    "observability_integration": "PASS",
+    "docker_static_config_validation": "PASS",
+    "docker_runtime_validation": "DEFERRED"
+  }
+}
