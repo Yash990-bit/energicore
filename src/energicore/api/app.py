@@ -10,6 +10,7 @@ from typing import Any
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
 
 from energicore.api.schemas import (
     DecisionReviewCreateRequest,
@@ -21,6 +22,8 @@ from energicore.api.schemas import (
     TelemetryForecastRequest,
     TelemetryValidateRequest,
 )
+from energicore.api.security import RequestHardeningMiddleware
+from energicore.config.runtime import load_runtime_config
 from energicore.config.settings import get_project_root
 from energicore.features.feature_pipeline import FeatureConfig
 from energicore.forecasting.forecasting_pipeline import load_forecasting_config
@@ -39,6 +42,7 @@ from energicore.operations.intelligence_engine import build_energy_intelligence_
 def create_app(project_root: str | Path | None = None) -> FastAPI:
     """Create a configured FastAPI application for EnergiCore Energy Intelligence."""
     root = Path(project_root).resolve() if project_root else get_project_root()
+    runtime_cfg = load_runtime_config(project_root=root)
 
     try:
         obs_cfg = load_observability_config(project_root=root)
@@ -49,14 +53,31 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         init_tracing(
             service_name=obs_cfg.service_name if obs_cfg else "energicore",
             service_version=obs_cfg.service_version if obs_cfg else "0.6.0",
-            environment=obs_cfg.environment if obs_cfg else "development",
+            environment=runtime_cfg.environment,
         )
 
     metrics = ObservabilityMetrics()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        yield
+        try:
+            from energicore.operations.orchestration import ForecastOrchestrator
+
+            state_path = Path(runtime_cfg.state_dir)
+            if not state_path.is_absolute():
+                state_path = root / state_path
+            if state_path.exists():
+                ForecastOrchestrator(state_dir=state_path, project_root=root).recover_stale_running_runs(
+                    timeout_seconds=float(runtime_cfg.stale_run_timeout_seconds)
+                )
+        except Exception:
+            pass
+        try:
+            yield
+        finally:
+            pool = getattr(_app.state, "forecast_worker_pool", None)
+            if pool is not None:
+                pool.shutdown()
 
     app = FastAPI(
         title="EnergiCore Energy Intelligence API",
@@ -65,7 +86,20 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.add_middleware(ObservabilityMiddleware, metrics=metrics)
+    app.add_middleware(RequestHardeningMiddleware, config=runtime_cfg)
+    if runtime_cfg.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(runtime_cfg.cors_origins),
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Request-ID"],
+        )
+    from energicore.operations.orchestration import IsolatedForecastWorkerPool
+
     app.state.metrics = metrics
+    app.state.runtime_config = runtime_cfg
+    app.state.forecast_worker_pool = IsolatedForecastWorkerPool(max_workers=2)
 
     def _load_context() -> tuple[pd.DataFrame, dict[str, Any], dict[str, Any], FeatureConfig]:
         try:
@@ -106,7 +140,9 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
 
     @app.get("/health/detailed")
     def health_detailed() -> dict[str, Any]:
-        return check_detailed_health(root)
+        payload = check_detailed_health(root)
+        payload["runtime_config"] = runtime_cfg.redacted_summary()
+        return payload
 
     @app.get("/observability/metrics")
     def observability_metrics() -> Response:
@@ -631,6 +667,7 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         from energicore.telemetry.timestamp_alignment import align_telemetry_timestamps
         from energicore.telemetry.validators import validate_telemetry_dataframe
 
+        t_val = time.perf_counter()
         raw_df = pd.DataFrame(payload.records)
         try:
             accepted, rejected, warnings, errors = validate_telemetry_dataframe(
@@ -648,12 +685,26 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
                 target_frequency=payload.target_frequency,
             )
         except ValueError as exc:
+            metrics.record_telemetry_batch(
+                source_type="api",
+                status="rejected",
+                duration_s=time.perf_counter() - t_val,
+                rejected=len(raw_df),
+            )
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         metrics.telemetry_ingestions_total.labels(
             validation_mode=payload.mode,
             is_synthetic="false",
         ).inc()
+        metrics.record_telemetry_batch(
+            source_type="api",
+            status="accepted",
+            duration_s=time.perf_counter() - t_val,
+            accepted=len(accepted),
+            rejected=len(rejected),
+            duplicate=q_report.duplicate_timestamps_resolved,
+        )
         ing_report = TelemetryIngestionReport(
             source_identifier="api_telemetry_upload",
             schema_version=TELEMETRY_SCHEMA_VERSION,
@@ -720,6 +771,14 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
                 aligned,
                 timestamp_column="timestamp",
                 target_column="facility_power_kw",
+                timeout_seconds=float(runtime_cfg.forecast_timeout_seconds),
+                max_retries=int(runtime_cfg.forecast_max_retries),
+                worker_pool=app.state.forecast_worker_pool,
+            )
+            metrics.record_forecast_job(
+                model=payload.model_id,
+                status=done_rec.status,
+                duration_s=float(done_rec.duration_seconds or 0.0),
             )
             if fc_df is None:
                 metrics.telemetry_forecasts_total.labels(model=payload.model_id, status="failed").inc()

@@ -9,6 +9,7 @@ data/interim/
 data/external/
 *.zip
 *.txt
+!requirements.txt
 .env
 .env.*
 notebooks/

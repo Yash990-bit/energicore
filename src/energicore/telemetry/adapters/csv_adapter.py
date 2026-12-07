@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from energicore.data.external.base import compute_file_sha256
+from energicore.telemetry.adapters.base import TelemetryMappingConfig, apply_telemetry_mapping
 from energicore.telemetry.schemas import (
     TELEMETRY_SCHEMA_VERSION,
     TelemetryIngestionReport,
@@ -32,6 +33,7 @@ class CSVTelemetryAdapter:
         target_frequency: str = "1h",
         mode: str = "strict",
         required_columns: tuple[str, ...] = ("timestamp", "facility_id", "facility_power_kw"),
+        mapping: TelemetryMappingConfig | None = None,
     ) -> tuple[pd.DataFrame, TelemetryIngestionReport, TelemetryQualityReport]:
         resolved = csv_path.resolve()
         if not resolved.exists() or not resolved.is_file():
@@ -40,7 +42,7 @@ class CSVTelemetryAdapter:
             raise ValueError(f"Telemetry CSV exceeds max_file_bytes ({self.max_file_bytes}).")
 
         checksum = compute_file_sha256(resolved)
-        raw_df = pd.read_csv(resolved)
+        raw_df = apply_telemetry_mapping(pd.read_csv(resolved), mapping)
         total_rows = int(len(raw_df))
 
         accepted, rejected, warnings, errors = validate_telemetry_dataframe(

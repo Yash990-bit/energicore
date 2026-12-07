@@ -137,6 +137,44 @@ class ObservabilityMetrics:
             registry=self.registry,
         )
 
+        # Phase 10 production observability metrics (strictly bounded labels)
+        self.telemetry_batches_total = Counter(
+            "energicore_telemetry_batches_total",
+            "Telemetry ingestion batches by source type and status",
+            ["source_type", "status"],
+            registry=self.registry,
+        )
+        self.telemetry_records_total = Counter(
+            "energicore_telemetry_records_total",
+            "Telemetry records processed by outcome",
+            ["outcome"],
+            registry=self.registry,
+        )
+        self.telemetry_ingestion_duration_seconds = Histogram(
+            "energicore_telemetry_ingestion_duration_seconds",
+            "Telemetry ingestion duration in seconds",
+            ["source_type"],
+            registry=self.registry,
+        )
+        self.telemetry_data_freshness_hours = Gauge(
+            "energicore_telemetry_data_freshness_hours",
+            "Latest telemetry data freshness in hours by source type",
+            ["source_type"],
+            registry=self.registry,
+        )
+        self.forecast_jobs_total = Counter(
+            "energicore_forecast_jobs_total",
+            "Orchestrated forecast jobs by model and terminal status",
+            ["model", "status"],
+            registry=self.registry,
+        )
+        self.forecast_job_duration_seconds = Histogram(
+            "energicore_forecast_job_duration_seconds",
+            "Orchestrated forecast job duration in seconds",
+            ["model"],
+            registry=self.registry,
+        )
+
     def record_http_request(self, method: str, route: str, status_code: int, duration_s: float) -> None:
         self.http_requests_total.labels(
             method=method, route=route, status_code=str(status_code)
@@ -159,6 +197,44 @@ class ObservabilityMetrics:
             self.weather_fallbacks_total.labels(model=model).inc()
         if mean_interval_width is not None:
             self.uncertainty_mean_interval_width.labels(model=model).set(mean_interval_width)
+
+    def record_telemetry_batch(
+        self,
+        source_type: str,
+        status: str,
+        duration_s: float,
+        accepted: int = 0,
+        rejected: int = 0,
+        skipped: int = 0,
+        duplicate: int = 0,
+        delayed: int = 0,
+        freshness_hours: float | None = None,
+    ) -> None:
+        """Safely record bounded-cardinality telemetry batch metrics."""
+        try:
+            self.telemetry_batches_total.labels(source_type=source_type, status=status).inc()
+            self.telemetry_ingestion_duration_seconds.labels(source_type=source_type).observe(max(0.0, duration_s))
+            for outcome, count in (
+                ("accepted", accepted),
+                ("rejected", rejected),
+                ("skipped", skipped),
+                ("duplicate", duplicate),
+                ("delayed", delayed),
+            ):
+                if count > 0:
+                    self.telemetry_records_total.labels(outcome=outcome).inc(count)
+            if freshness_hours is not None:
+                self.telemetry_data_freshness_hours.labels(source_type=source_type).set(max(0.0, freshness_hours))
+        except Exception:
+            pass
+
+    def record_forecast_job(self, model: str, status: str, duration_s: float) -> None:
+        """Safely record bounded-cardinality forecast job metrics."""
+        try:
+            self.forecast_jobs_total.labels(model=model, status=status).inc()
+            self.forecast_job_duration_seconds.labels(model=model).observe(max(0.0, duration_s))
+        except Exception:
+            pass
 
     def render_prometheus(self) -> bytes:
         return generate_latest(self.registry)
