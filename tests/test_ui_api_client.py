@@ -8,6 +8,8 @@ import requests
 
 from energicore.ui.api_client import EnergiCoreAPIClient
 from energicore.ui.data_helpers import (
+    apply_workload_scenario,
+    assess_peak_risk,
     attach_forecast_uncertainty_band,
     compute_local_forecast,
     load_synthetic_demo_telemetry,
@@ -84,6 +86,14 @@ def test_ui_data_helpers_synthetic_forecast_and_kpis() -> None:
     assert kpis["latest_pue"] >= 1.0
     assert len(kpis["power_sparkline"]) == 24
     assert len(kpis["forecast_sparkline"]) == 12
+
+    # Scenario surge increases recent load and triggers elevated/high peak risk
+    surged = apply_workload_scenario(df, scenario="+25% GPU Surge")
+    assert float(surged["facility_power_kw"].iloc[-1]) > float(df["facility_power_kw"].iloc[-1])
+    fc_surge = attach_forecast_uncertainty_band(surged, compute_local_forecast(surged, model_id="seasonal_naive_24h", horizon=12))
+    risk = assess_peak_risk(df, fc_surge)
+    assert risk["risk_level"] in {"ELEVATED", "HIGH"}
+    assert risk["capacity_limit_kw"] > 0
 
 
 def test_streamlit_app_renders_cleanly_in_offline_synthetic_mode() -> None:

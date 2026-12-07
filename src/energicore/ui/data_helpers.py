@@ -149,3 +149,73 @@ def attach_forecast_uncertainty_band(
     out["lower_bound"] = (preds - half_width).clip(lower=0.0).round(2)
     out["upper_bound"] = (preds + half_width).round(2)
     return out
+
+
+def apply_workload_scenario(df: pd.DataFrame, scenario: str = "Normal") -> pd.DataFrame:
+    """Apply an explicit what-if workload scenario to the recent telemetry window."""
+    if scenario != "+25% GPU Surge" or df.empty:
+        return df
+    out = df.copy()
+    tail_n = min(24, len(out))
+    idx = out.index[-tail_n:]
+    out.loc[idx, "gpu_utilization"] = (
+        pd.to_numeric(out.loc[idx, "gpu_utilization"], errors="coerce") * 1.25
+    ).clip(upper=99.0)
+    out.loc[idx, "it_power_kw"] = pd.to_numeric(out.loc[idx, "it_power_kw"], errors="coerce") * 1.25
+    out.loc[idx, "cooling_power_kw"] = pd.to_numeric(out.loc[idx, "cooling_power_kw"], errors="coerce") * 1.32
+    out.loc[idx, "facility_power_kw"] = out.loc[idx, "it_power_kw"] + out.loc[idx, "cooling_power_kw"]
+    out["pue_computed"] = compute_safe_pue(out["facility_power_kw"], out["it_power_kw"])
+    out["workload_regime"] = _label_workload_regime(out)
+    return out
+
+
+def assess_peak_risk(
+    baseline_df: pd.DataFrame,
+    fc_df: pd.DataFrame,
+) -> dict[str, Any]:
+    """Evaluate forecast peak and 90% upper bound against baseline facility capacity threshold."""
+    p95 = float(pd.to_numeric(baseline_df["facility_power_kw"], errors="coerce").quantile(0.95))
+    capacity_limit_kw = round(p95 * 1.06, 1)
+
+    if fc_df.empty:
+        return {
+            "capacity_limit_kw": capacity_limit_kw,
+            "max_upper_kw": 0.0,
+            "forecast_peak_kw": 0.0,
+            "peak_timestamp": "",
+            "breach_kw": 0.0,
+            "risk_level": "NOMINAL",
+            "headline": "No forecast horizon loaded",
+            "recommended_action": "Run a forecast to evaluate peak-load risk.",
+        }
+
+    peak_idx = fc_df["predicted_demand"].idxmax()
+    forecast_peak_kw = round(float(fc_df.loc[peak_idx, "predicted_demand"]), 1)
+    max_upper_kw = round(float(fc_df["upper_bound"].max()), 1) if "upper_bound" in fc_df else forecast_peak_kw
+    peak_ts = str(fc_df.loc[peak_idx, "target_timestamp"])
+    breach_kw = round(max_upper_kw - capacity_limit_kw, 1)
+
+    if forecast_peak_kw > capacity_limit_kw:
+        risk_level = "HIGH"
+        headline = f"Peak overload risk: forecast {forecast_peak_kw:,.1f} kW exceeds {capacity_limit_kw:,.1f} kW limit at {peak_ts}"
+        recommended_action = "Defer non-urgent GPU batch jobs out of peak window and pre-cool chiller loop."
+    elif max_upper_kw > capacity_limit_kw:
+        risk_level = "ELEVATED"
+        headline = f"Elevated peak risk: 90% upper bound ({max_upper_kw:,.1f} kW) breaches {capacity_limit_kw:,.1f} kW limit (+{breach_kw:,.1f} kW)"
+        recommended_action = "Hold spinning cooling reserve and monitor GPU cluster power ramp."
+    else:
+        headroom = round(capacity_limit_kw - max_upper_kw, 1)
+        risk_level = "NOMINAL"
+        headline = f"Within safe envelope: {headroom:,.1f} kW headroom below {capacity_limit_kw:,.1f} kW capacity limit"
+        recommended_action = "Normal dispatch; no peak-shaving intervention required."
+
+    return {
+        "capacity_limit_kw": capacity_limit_kw,
+        "max_upper_kw": max_upper_kw,
+        "forecast_peak_kw": forecast_peak_kw,
+        "peak_timestamp": peak_ts,
+        "breach_kw": breach_kw,
+        "risk_level": risk_level,
+        "headline": headline,
+        "recommended_action": recommended_action,
+    }

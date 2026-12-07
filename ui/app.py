@@ -20,6 +20,8 @@ from energicore.telemetry.validators import validate_telemetry_dataframe  # noqa
 from energicore.ui.api_client import EnergiCoreAPIClient  # noqa: E402
 
 importlib.reload(_ui_data_helpers)
+apply_workload_scenario = _ui_data_helpers.apply_workload_scenario
+assess_peak_risk = _ui_data_helpers.assess_peak_risk
 attach_forecast_uncertainty_band = _ui_data_helpers.attach_forecast_uncertainty_band
 compute_local_forecast = _ui_data_helpers.compute_local_forecast
 load_synthetic_demo_telemetry = _ui_data_helpers.load_synthetic_demo_telemetry
@@ -56,6 +58,15 @@ st.markdown(
     .ec-dot-live { width: 7px; height: 7px; border-radius: 50%; background: #F97316; display: inline-block; }
     .ec-dot-demo { width: 7px; height: 7px; border-radius: 50%; background: #FACC15; display: inline-block; }
     .ec-card-lbl { font-size: 0.82rem; font-weight: 500; color: #A1A1AA; margin-bottom: 0.25rem; }
+    .ec-decision {
+        padding: 12px 16px; border-radius: 10px; background: #141417;
+        border: 1px solid rgba(255, 255, 255, 0.08); margin: 4px 0 12px 0;
+    }
+    .ec-decision-high { border-left: 4px solid #EF4444; }
+    .ec-decision-elevated { border-left: 4px solid #F97316; }
+    .ec-decision-nominal { border-left: 4px solid #10B981; }
+    .ec-dec-title { font-size: 0.9rem; font-weight: 600; color: #F4F4F5; }
+    .ec-dec-sub { font-size: 0.82rem; color: #A1A1AA; margin-top: 2px; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -106,6 +117,9 @@ if default_horizon not in {6, 12, 24}:
 default_window = qp.get("window", "96h")
 if default_window not in {"48h", "96h", "168h"}:
     default_window = "96h"
+default_scenario = qp.get("scenario", "Normal")
+if default_scenario not in {"Normal", "+25% GPU Surge"}:
+    default_scenario = "Normal"
 
 if "api_url" not in st.session_state:
     st.session_state["api_url"] = os.environ.get("ENERGICORE_API_URL", "http://127.0.0.1:8001")
@@ -150,7 +164,7 @@ with h_right:
 
 # Clean single-row pill filter bar with human-readable labels
 with st.container(border=True):
-    f1, f2, f3, f4 = st.columns([1.3, 1.3, 1.1, 1.2])
+    f1, f2, f3, f4, f5 = st.columns([1.2, 1.2, 0.95, 1.05, 1.3])
     with f1:
         fac_label = st.segmented_control(
             "Facility",
@@ -178,16 +192,24 @@ with st.container(border=True):
             options=["48h", "96h", "168h"],
             default=default_window,
         ) or default_window
+    with f5:
+        scenario = st.segmented_control(
+            "Scenario",
+            options=["Normal", "+25% GPU Surge"],
+            default=default_scenario,
+        ) or default_scenario
 
 st.query_params["facility_id"] = facility_id
 st.query_params["model_id"] = model_id
 st.query_params["horizon"] = str(horizon)
 st.query_params["window"] = history_window
+st.query_params["scenario"] = scenario
 
-# Load cached telemetry & forecast
+# Load cached telemetry, apply what-if scenario, & compute forecast
 window_hours = int(history_window.rstrip("h"))
 sim_tick = int(st.session_state["sim_tick"])
-tel_df, tel_meta = _cached_telemetry(facility_id, sim_tick=sim_tick)
+base_tel_df, tel_meta = _cached_telemetry(facility_id, sim_tick=sim_tick)
+tel_df = apply_workload_scenario(base_tel_df, scenario=scenario)
 
 if health_res["ok"]:
     records_payload = [
@@ -213,12 +235,17 @@ if health_res["ok"]:
             "records": records_payload,
         }
     )
-    fc_df = pd.DataFrame(api_fc["data"]["forecasts"]) if api_fc["ok"] else _cached_local_forecast(facility_id, model_id, horizon, sim_tick=sim_tick)
+    fc_df = pd.DataFrame(api_fc["data"]["forecasts"]) if api_fc["ok"] else compute_local_forecast(tel_df, model_id=model_id, horizon=horizon)
 else:
-    fc_df = _cached_local_forecast(facility_id, model_id, horizon, sim_tick=sim_tick)
+    fc_df = (
+        _cached_local_forecast(facility_id, model_id, horizon, sim_tick=sim_tick)
+        if scenario == "Normal"
+        else compute_local_forecast(tel_df, model_id=model_id, horizon=horizon)
+    )
 
 fc_df = attach_forecast_uncertainty_band(tel_df, fc_df)
 kpis = summarize_kpis(tel_df, fc_df)
+risk = assess_peak_risk(base_tel_df, fc_df)
 
 
 @st.dialog("Operational Energy Advisor", width="large")
@@ -321,6 +348,18 @@ with tab_overview:
                 label_visibility="collapsed",
             )
 
+    risk_cls = {
+        "HIGH": "ec-decision-high",
+        "ELEVATED": "ec-decision-elevated",
+    }.get(risk["risk_level"], "ec-decision-nominal")
+    st.markdown(
+        f'<div class="ec-decision {risk_cls}">'
+        f'<div class="ec-dec-title">[{risk["risk_level"]}] {risk["headline"]}</div>'
+        f'<div class="ec-dec-sub">Recommended action: {risk["recommended_action"]}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
     c_left, c_right = st.columns([2, 1])
     with c_left:
         with st.container(border=True):
@@ -376,7 +415,16 @@ with tab_overview:
                     tooltip=["ts:T", "Series:N", alt.Tooltip("Power_kW:Q", format=",.1f")],
                 )
             )
-            chart = (band_layer + line_layer).properties(height=320).configure_view(strokeWidth=0)
+            cap_df = pd.DataFrame([{"limit_kw": risk["capacity_limit_kw"], "label": f"Capacity limit ({risk['capacity_limit_kw']:,.0f} kW)"}])
+            limit_layer = (
+                alt.Chart(cap_df)
+                .mark_rule(color="#EF4444", strokeDash=[6, 4], strokeWidth=1.6)
+                .encode(
+                    y=alt.Y("limit_kw:Q"),
+                    tooltip=[alt.Tooltip("label:N", title="Threshold")],
+                )
+            )
+            chart = (band_layer + line_layer + limit_layer).properties(height=320).configure_view(strokeWidth=0)
             st.altair_chart(chart, use_container_width=True)
 
     with c_right:
