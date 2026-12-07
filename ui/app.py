@@ -24,7 +24,9 @@ apply_workload_scenario = _ui_data_helpers.apply_workload_scenario
 assess_peak_risk = _ui_data_helpers.assess_peak_risk
 attach_forecast_uncertainty_band = _ui_data_helpers.attach_forecast_uncertainty_band
 compute_local_forecast = _ui_data_helpers.compute_local_forecast
+load_real_benchmark_summary = _ui_data_helpers.load_real_benchmark_summary
 load_synthetic_demo_telemetry = _ui_data_helpers.load_synthetic_demo_telemetry
+load_uci_real_grid_telemetry = _ui_data_helpers.load_uci_real_grid_telemetry
 summarize_kpis = _ui_data_helpers.summarize_kpis
 
 st.set_page_config(
@@ -76,6 +78,8 @@ _FACILITY_LABELS = {
     "Dev facility": "SYNTHETIC_DC_DEV",
     "GPU cluster": "SYNTHETIC_GPU_CLUSTER",
 }
+if (Path(__file__).resolve().parents[1] / "data" / "processed" / "hourly_aggregate_total.parquet").exists():
+    _FACILITY_LABELS["UCI real grid"] = "UCI_REAL_GRID"
 _FACILITY_REVERSE = {v: k for k, v in _FACILITY_LABELS.items()}
 
 _MODEL_LABELS = {
@@ -87,6 +91,10 @@ _MODEL_REVERSE = {v: k for k, v in _MODEL_LABELS.items()}
 
 @st.cache_data(ttl=120, show_spinner=False)
 def _cached_telemetry(facility_id: str, sim_tick: int = 0) -> tuple[pd.DataFrame, dict]:
+    if facility_id == "UCI_REAL_GRID":
+        loaded = load_uci_real_grid_telemetry(periods=168)
+        if loaded is not None:
+            return loaded
     base_seed = 42 if facility_id == "SYNTHETIC_DC_DEV" else 99
     base_kw = 2500.0 if facility_id == "SYNTHETIC_DC_DEV" else 4200.0
     return load_synthetic_demo_telemetry(
@@ -95,6 +103,11 @@ def _cached_telemetry(facility_id: str, sim_tick: int = 0) -> tuple[pd.DataFrame
         base_it_kw=base_kw,
         seed=base_seed + sim_tick,
     )
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def _cached_benchmarks() -> tuple[pd.DataFrame, pd.DataFrame]:
+    return load_real_benchmark_summary()
 
 
 @st.cache_data(ttl=120, show_spinner=False)
@@ -297,8 +310,8 @@ def _open_insights() -> None:
 if ask_clicked:
     _open_insights()
 
-tab_overview, tab_ingest, tab_ops = st.tabs(
-    ["Overview", "Telemetry validation", "Operations"]
+tab_overview, tab_bench, tab_ingest, tab_ops = st.tabs(
+    ["Overview", "Model Benchmarks", "Telemetry validation", "Operations"]
 )
 
 with tab_overview:
@@ -453,6 +466,72 @@ with tab_overview:
                 .configure_view(strokeWidth=0)
             )
             st.altair_chart(util_chart, use_container_width=True)
+
+with tab_bench:
+    bench_df, unc_df = _cached_benchmarks()
+    if bench_df.empty:
+        st.info("No saved benchmark reports found under `reports/`.")
+    else:
+        st.markdown("#### Verified Cross-Dataset Forecasting Benchmarks (Real Public Grids)")
+        st.caption("Evaluated with chronological splits, 24h horizon gaps, and isolated TimesFM 2.5 subprocess execution.")
+
+        b1, b2, b3 = st.columns(3)
+        uci_best = bench_df[bench_df["Dataset"] == "UCI LD2011_2014"].head(1)
+        opsd_best = bench_df[bench_df["Dataset"] == "OPSD Germany"].head(1)
+        erco_best = bench_df[bench_df["Dataset"] == "EIA-930 ERCOT"].head(1)
+        with b1:
+            with st.container(border=True):
+                st.markdown('<div class="ec-card-lbl">UCI LD2011_2014 (5,256 test hrs)</div>', unsafe_allow_html=True)
+                if not uci_best.empty:
+                    st.metric("Best WAPE", f"{uci_best['WAPE (%)'].iloc[0]:.2f}%", f"{uci_best['Model'].iloc[0]}")
+        with b2:
+            with st.container(border=True):
+                st.markdown('<div class="ec-card-lbl">OPSD Germany (7,536 test hrs)</div>', unsafe_allow_html=True)
+                if not opsd_best.empty:
+                    st.metric("Best WAPE", f"{opsd_best['WAPE (%)'].iloc[0]:.2f}%", f"{opsd_best['Model'].iloc[0]}")
+        with b3:
+            with st.container(border=True):
+                st.markdown('<div class="ec-card-lbl">EIA-930 ERCOT (2,592 test hrs)</div>', unsafe_allow_html=True)
+                if not erco_best.empty:
+                    st.metric("Best WAPE", f"{erco_best['WAPE (%)'].iloc[0]:.2f}%", f"{erco_best['Model'].iloc[0]}")
+
+        with st.container(border=True):
+            st.markdown("#### WAPE (%) Comparison Across Models & Real Datasets (Lower is Better)")
+            bar_df = bench_df[bench_df["Model"].isin(["lightgbm_direct", "timesfm_2p5_200m", "seasonal_naive_24h", "seasonal_naive_168h"])].copy()
+            bar_chart = (
+                alt.Chart(bar_df)
+                .mark_bar(cornerRadiusEnd=4)
+                .encode(
+                    x=alt.X("WAPE (%):Q", title="WAPE (%)", axis=alt.Axis(gridColor="#27272A", domainColor="#27272A", labelColor="#A1A1AA", titleColor="#D4D4D8")),
+                    y=alt.Y("Model:N", sort="-x", title=None, axis=alt.Axis(labelColor="#E4E4E7", domainColor="#27272A")),
+                    color=alt.Color(
+                        "Dataset:N",
+                        scale=alt.Scale(
+                            domain=["UCI LD2011_2014", "OPSD Germany", "EIA-930 ERCOT"],
+                            range=["#F97316", "#FACC15", "#94A3B8"],
+                        ),
+                        legend=alt.Legend(orient="bottom", title=None, labelColor="#E4E4E7"),
+                    ),
+                    yOffset="Dataset:N",
+                    tooltip=["Dataset:N", "Model:N", "Mode:N", "MAE:Q", "Unit:N", "WAPE (%):Q", "MASE (24h):Q"],
+                )
+                .properties(height=260)
+                .configure_view(strokeWidth=0)
+            )
+            st.altair_chart(bar_chart, use_container_width=True)
+
+        bc1, bc2 = st.columns([1.3, 1.0])
+        with bc1:
+            with st.container(border=True):
+                st.markdown("**Full Benchmark Results (`reports/`)**")
+                st.dataframe(bench_df, use_container_width=True, hide_index=True)
+        with bc2:
+            with st.container(border=True):
+                st.markdown("**Conformal Uncertainty Calibration**")
+                if not unc_df.empty:
+                    st.dataframe(unc_df, use_container_width=True, hide_index=True)
+                else:
+                    st.caption("No external uncertainty report found.")
 
 with tab_ingest:
     with st.container(border=True):

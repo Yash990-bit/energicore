@@ -12,6 +12,7 @@ from energicore.ui.data_helpers import (
     assess_peak_risk,
     attach_forecast_uncertainty_band,
     compute_local_forecast,
+    load_real_benchmark_summary,
     load_synthetic_demo_telemetry,
     summarize_kpis,
 )
@@ -95,6 +96,11 @@ def test_ui_data_helpers_synthetic_forecast_and_kpis() -> None:
     assert risk["risk_level"] in {"ELEVATED", "HIGH"}
     assert risk["capacity_limit_kw"] > 0
 
+    bench_df, unc_df = load_real_benchmark_summary()
+    assert not bench_df.empty
+    assert {"UCI LD2011_2014", "OPSD Germany", "EIA-930 ERCOT"}.issubset(set(bench_df["Dataset"]))
+    assert not unc_df.empty
+
 
 def test_streamlit_app_renders_cleanly_in_offline_synthetic_mode() -> None:
     from pathlib import Path
@@ -104,5 +110,5 @@ def test_streamlit_app_renders_cleanly_in_offline_synthetic_mode() -> None:
     at = AppTest.from_file(app_path, default_timeout=15)
     at.run()
     assert not at.exception
-    assert len(at.metric) == 4
-    assert len(at.tabs) == 3
+    assert len(at.metric) >= 4
+    assert len(at.tabs) == 4

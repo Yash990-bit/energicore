@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -219,3 +221,118 @@ def assess_peak_risk(
         "headline": headline,
         "recommended_action": recommended_action,
     }
+
+
+def load_uci_real_grid_telemetry(
+    project_root: Path | None = None,
+    periods: int = 168,
+) -> tuple[pd.DataFrame, dict[str, Any]] | None:
+    """Load real processed UCI system-total hourly demand if available locally."""
+    root = project_root or Path(__file__).resolve().parents[3]
+    pq_path = root / "data" / "processed" / "hourly_aggregate_total.parquet"
+    if not pq_path.exists():
+        return None
+    raw = pd.read_parquet(pq_path).sort_values("timestamp").tail(periods).reset_index(drop=True)
+    power = pd.to_numeric(raw["total_consumption"], errors="coerce")
+    df = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(raw["timestamp"], utc=True).astype(str),
+            "facility_id": "UCI_REAL_GRID",
+            "facility_power_kw": power,
+            "it_power_kw": power * 0.78,
+            "cooling_power_kw": power * 0.22,
+            "cpu_utilization": 50.0,
+            "gpu_utilization": 0.0,
+        }
+    )
+    df["pue_computed"] = 1.0
+    df["workload_regime"] = "real_grid"
+    meta = {
+        "is_synthetic": False,
+        "ingestion_report": {
+            "source_identifier": "UCI LD2011_2014 (hourly_aggregate_total.parquet)",
+            "is_synthetic": False,
+            "record_count": int(len(df)),
+            "unit": "kWh/h (kW equivalent)",
+            "note": "IT/cooling split not present in grid-level dataset; facility_power_kw is actual UCI total_consumption.",
+        },
+    }
+    return df, meta
+
+
+def load_real_benchmark_summary(project_root: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Load verified Phase 2 (UCI) and Phase 7 (OPSD, EIA-930) benchmark & uncertainty results from reports/."""
+    root = project_root or Path(__file__).resolve().parents[3]
+    rows: list[dict[str, Any]] = []
+
+    uci_csv = root / "reports" / "model_comparison" / "model_comparison.csv"
+    if uci_csv.exists():
+        uci_df = pd.read_csv(uci_csv)
+        test_sub = uci_df[uci_df["split"] == "test"]
+        for _, r in test_sub.iterrows():
+            m_name = str(r["model_name"])
+            if m_name in {"timesfm_2p5_200m", "lightgbm_direct", "seasonal_naive_24h", "seasonal_naive_168h", "naive"}:
+                rows.append(
+                    {
+                        "Dataset": "UCI LD2011_2014",
+                        "Model": m_name,
+                        "Mode": "Zero-Shot" if "timesfm" in m_name else ("Trained" if "lightgbm" in m_name else "Baseline"),
+                        "Samples": int(r["n_samples"]),
+                        "MAE": round(float(r["mae"]), 2),
+                        "Unit": str(r["unit"]),
+                        "WAPE (%)": round(float(r["wape_pct"]), 2),
+                        "MASE (24h)": None,
+                    }
+                )
+
+    cross_json = root / "reports" / "phase_7" / "cross_dataset_benchmark.json"
+    if cross_json.exists():
+        cross = json.loads(cross_json.read_text(encoding="utf-8")).get("datasets", {})
+        label_map = {
+            "opsd_de_load": "OPSD Germany",
+            "eia930_erco_load": "EIA-930 ERCOT",
+        }
+        for ds_key, ds_label in label_map.items():
+            ds_obj = cross.get(ds_key, {})
+            for m_name, m_obj in ds_obj.get("models", {}).items():
+                tm = m_obj.get("test_metrics", {})
+                if not tm:
+                    continue
+                rows.append(
+                    {
+                        "Dataset": ds_label,
+                        "Model": m_name,
+                        "Mode": str(m_obj.get("evaluation_mode", "")),
+                        "Samples": int(tm.get("n_samples", 0)),
+                        "MAE": round(float(tm.get("mae", 0.0)), 2),
+                        "Unit": str(tm.get("unit", "MW")),
+                        "WAPE (%)": round(float(tm.get("wape_pct", 0.0)), 2),
+                        "MASE (24h)": round(float(tm["mase_24h"]), 4) if tm.get("mase_24h") is not None else None,
+                    }
+                )
+
+    bench_df = pd.DataFrame(rows)
+    if not bench_df.empty:
+        bench_df = bench_df.sort_values(["Dataset", "WAPE (%)"]).reset_index(drop=True)
+
+    unc_rows: list[dict[str, Any]] = []
+    ext_unc = root / "reports" / "phase_7" / "external_uncertainty_evaluation.json"
+    if ext_unc.exists():
+        ds_unc = json.loads(ext_unc.read_text(encoding="utf-8")).get("datasets", {})
+        for ds_key, models_dict in ds_unc.items():
+            for m_name, m_obj in models_dict.items():
+                for cov_str, cov_metrics in m_obj.get("overall_by_coverage", {}).items():
+                    unc_rows.append(
+                        {
+                            "Dataset": ds_key,
+                            "Model": m_name,
+                            "Nominal": cov_str,
+                            "PICP": round(float(cov_metrics.get("picp", 0.0)), 4),
+                            "Cal Error": round(float(cov_metrics.get("calibration_error", 0.0)), 4),
+                            "MPIW": round(float(cov_metrics.get("mpiw", 0.0)), 2),
+                            "Unit": str(cov_metrics.get("unit", "MW")),
+                        }
+                    )
+
+    unc_df = pd.DataFrame(unc_rows)
+    return bench_df, unc_df
