@@ -111,4 +111,4 @@ def test_streamlit_app_renders_cleanly_in_offline_synthetic_mode() -> None:
     at.run()
     assert not at.exception
     assert len(at.metric) >= 4
-    assert len(at.tabs) == 5
+    assert len(at.tabs) == 4

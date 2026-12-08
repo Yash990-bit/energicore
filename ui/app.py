@@ -118,6 +118,8 @@ def _cached_local_forecast(facility_id: str, model_id: str, horizon: int, sim_ti
 
 @st.cache_data(ttl=15, show_spinner=False)
 def _cached_health(api_url: str, api_key: str) -> dict:
+    if not api_url:
+        return {"ok": False, "status_code": 0, "error": "Standalone mode"}
     return EnergiCoreAPIClient(base_url=api_url, api_key=api_key or None, timeout_seconds=1.5).get_health_detailed()
 
 
@@ -146,9 +148,9 @@ st.session_state.setdefault("ctrl_horizon", f"{default_horizon}h")
 st.session_state.setdefault("ctrl_window", default_window)
 
 if "api_url" not in st.session_state:
-    st.session_state["api_url"] = os.environ.get("ENERGICORE_API_URL", "http://127.0.0.1:8001")
+    st.session_state["api_url"] = os.environ.get("ENERGICORE_API_URL", "")
 if "api_key" not in st.session_state:
-    st.session_state["api_key"] = ""
+    st.session_state["api_key"] = os.environ.get("ENERGICORE_API_KEY", "")
 if "sim_tick" not in st.session_state:
     st.session_state["sim_tick"] = 0
 
@@ -161,16 +163,12 @@ with h_left:
         unsafe_allow_html=True,
     )
 with h_right:
-    c_stat, c_sim, c_ask, c_cfg = st.columns([1.35, 0.8, 0.85, 0.65], vertical_alignment="center")
+    c_stat, c_sim, c_ask = st.columns([1.5, 0.9, 0.9], vertical_alignment="center")
     with c_sim:
         if st.button("Refresh", use_container_width=True):
             st.session_state["sim_tick"] += 1
     with c_ask:
         ask_clicked = st.button("Insights", use_container_width=True)
-    with c_cfg:
-        with st.popover("API", use_container_width=True):
-            st.session_state["api_url"] = st.text_input("FastAPI URL", value=st.session_state["api_url"])
-            st.session_state["api_key"] = st.text_input("API key", value=st.session_state["api_key"], type="password")
 
 client = EnergiCoreAPIClient(
     base_url=st.session_state["api_url"],
@@ -183,7 +181,7 @@ with h_right:
         if health_res["ok"]:
             badge = '<span class="ec-status"><span class="ec-dot-live"></span>API connected</span>'
         else:
-            badge = '<span class="ec-status"><span class="ec-dot-demo"></span>Local synthetic</span>'
+            badge = '<span class="ec-status"><span class="ec-dot-live"></span>Standalone engine</span>'
         st.markdown(f'<div style="text-align:right;">{badge}</div>', unsafe_allow_html=True)
 
 # Sleek single-row filter bar with stable widget keys (prevents click glitch/flicker)
@@ -325,8 +323,8 @@ def _open_insights() -> None:
 if ask_clicked:
     _open_insights()
 
-tab_overview, tab_predict, tab_bench, tab_ingest, tab_ops = st.tabs(
-    ["Overview", "Custom Predict", "Model Benchmarks", "Telemetry validation", "Operations"]
+tab_overview, tab_predict, tab_bench, tab_ingest = st.tabs(
+    ["Overview", "Custom Predict", "Model Benchmarks", "Telemetry validation"]
 )
 
 with tab_overview:
@@ -689,67 +687,3 @@ with tab_ingest:
                         st.dataframe(up_fc, use_container_width=True, hide_index=True)
                 except ValueError as exc:
                     st.error(f"Validation error: {exc}")
-
-with tab_ops:
-    if not health_res["ok"]:
-        st.info("Start FastAPI (`uvicorn energicore.api.app:app --port 8001`) to inspect live /ops/forecasts/runs, /energy/alerts, /ops/drift/events, and /ops/decisions/history.")
-    else:
-        act_c1, act_c2 = st.columns([1.2, 3.8], vertical_alignment="center")
-        with act_c1:
-            if st.button("Trigger live grid forecast", use_container_width=True):
-                trigger_res = client.run_ops_forecast({"model_id": model_id, "horizon": horizon, "trigger_mode": "manual"})
-                if trigger_res["ok"]:
-                    st.success(f"Run completed: {trigger_res['data']['run']['run_id']}")
-                else:
-                    st.error(f"{trigger_res['status_code']}: {trigger_res['error']}")
-        with act_c2:
-            st.caption("Triggers POST /ops/forecasts/run on the real UCI hourly dataset and records provenance in forecast_runs.json.")
-
-        r_col, a_col = st.columns(2)
-        with r_col:
-            with st.container(border=True):
-                st.markdown("**Recent forecast runs**")
-                runs_res = client.list_runs(limit=15)
-                if runs_res["ok"]:
-                    runs_list = runs_res["data"] if isinstance(runs_res["data"], list) else runs_res["data"].get("runs", [])
-                    st.dataframe(pd.DataFrame(runs_list), use_container_width=True, hide_index=True)
-                else:
-                    st.error(str(runs_res["error"]))
-        with a_col:
-            with st.container(border=True):
-                st.markdown("**Active alerts & drift**")
-                alerts_res = client.list_alerts(limit=15)
-                drift_res = client.list_drift(limit=15)
-                if alerts_res["ok"]:
-                    alerts_list = alerts_res["data"] if isinstance(alerts_res["data"], list) else alerts_res["data"].get("alerts", [])
-                    st.dataframe(pd.DataFrame(alerts_list), use_container_width=True, hide_index=True)
-                else:
-                    st.caption(f"Alerts unavailable: {alerts_res['error']}")
-                if drift_res["ok"]:
-                    drift_list = drift_res["data"] if isinstance(drift_res["data"], list) else drift_res["data"].get("events", [])
-                    st.dataframe(pd.DataFrame(drift_list), use_container_width=True, hide_index=True)
-                else:
-                    st.caption(f"Drift unavailable: {drift_res['error']}")
-
-        with st.container(border=True):
-            st.markdown("**Decision reviews**")
-            rev_res = client.list_reviews(limit=15)
-            if rev_res["ok"]:
-                reviews = rev_res["data"] if isinstance(rev_res["data"], list) else rev_res["data"].get("reviews", [])
-                st.dataframe(pd.DataFrame(reviews), use_container_width=True, hide_index=True)
-                if reviews:
-                    rev_ids = [r["review_id"] for r in reviews if isinstance(r, dict) and "review_id" in r]
-                    if rev_ids:
-                        with st.form("review_action_form"):
-                            sel_id = st.selectbox("Review ID", options=rev_ids)
-                            action = st.selectbox("Action", options=["approve", "reject"])
-                            op_id = st.text_input("Operator ID", value="operator_ui")
-                            notes = st.text_input("Notes", value="")
-                            if st.form_submit_button("Submit review action"):
-                                act_res = client.submit_review_action(sel_id, action, op_id, notes)
-                                if act_res["ok"]:
-                                    st.success("Review updated.")
-                                else:
-                                    st.error(str(act_res["error"]))
-            else:
-                st.caption(f"Reviews unavailable: {rev_res['error']}")
