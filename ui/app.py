@@ -116,7 +116,12 @@ def _cached_local_forecast(facility_id: str, model_id: str, horizon: int, sim_ti
     return compute_local_forecast(df, model_id=model_id, horizon=horizon)
 
 
-# URL-synced filter state
+@st.cache_data(ttl=15, show_spinner=False)
+def _cached_health(api_url: str, api_key: str) -> dict:
+    return EnergiCoreAPIClient(base_url=api_url, api_key=api_key or None, timeout_seconds=1.5).get_health_detailed()
+
+
+# Initialize widget session_state once from URL query params (prevents segmented_control flicker)
 qp = st.query_params
 default_facility = qp.get("facility_id", "SYNTHETIC_DC_DEV")
 if default_facility not in _FACILITY_REVERSE:
@@ -133,6 +138,12 @@ if default_window not in {"48h", "96h", "168h"}:
 default_scenario = qp.get("scenario", "Normal")
 if default_scenario not in {"Normal", "+25% GPU Surge"}:
     default_scenario = "Normal"
+
+st.session_state.setdefault("ctrl_facility", _FACILITY_REVERSE[default_facility])
+st.session_state.setdefault("ctrl_model", _MODEL_REVERSE[default_model])
+st.session_state.setdefault("ctrl_scenario", default_scenario)
+st.session_state.setdefault("ctrl_horizon", f"{default_horizon}h")
+st.session_state.setdefault("ctrl_window", default_window)
 
 if "api_url" not in st.session_state:
     st.session_state["api_url"] = os.environ.get("ENERGICORE_API_URL", "http://127.0.0.1:8001")
@@ -165,7 +176,7 @@ client = EnergiCoreAPIClient(
     base_url=st.session_state["api_url"],
     api_key=st.session_state["api_key"] or None,
 )
-health_res = client.get_health_detailed()
+health_res = _cached_health(st.session_state["api_url"], st.session_state["api_key"])
 
 with h_right:
     with c_stat:
@@ -175,48 +186,52 @@ with h_right:
             badge = '<span class="ec-status"><span class="ec-dot-demo"></span>Local synthetic</span>'
         st.markdown(f'<div style="text-align:right;">{badge}</div>', unsafe_allow_html=True)
 
-# Clean single-row pill filter bar with human-readable labels
+# Sleek single-row filter bar with stable widget keys (prevents click glitch/flicker)
 with st.container(border=True):
-    f1, f2, f3, f4, f5 = st.columns([1.2, 1.2, 0.95, 1.05, 1.3])
+    f1, f2, f3, f4, f5 = st.columns([1.3, 1.1, 1.3, 1.1, 1.2])
     with f1:
-        fac_label = st.segmented_control(
+        fac_label = st.selectbox(
             "Facility",
             options=list(_FACILITY_LABELS.keys()),
-            default=_FACILITY_REVERSE[default_facility],
-        ) or _FACILITY_REVERSE[default_facility]
+            key="ctrl_facility",
+        )
         facility_id = _FACILITY_LABELS[fac_label]
     with f2:
-        mod_label = st.segmented_control(
+        mod_label = st.selectbox(
             "Model",
             options=list(_MODEL_LABELS.keys()),
-            default=_MODEL_REVERSE[default_model],
-        ) or _MODEL_REVERSE[default_model]
+            key="ctrl_model",
+        )
         model_id = _MODEL_LABELS[mod_label]
     with f3:
+        scenario = st.selectbox(
+            "Scenario",
+            options=["Normal", "+25% GPU Surge"],
+            key="ctrl_scenario",
+        )
+    with f4:
         horizon_str = st.segmented_control(
             "Horizon",
             options=["6h", "12h", "24h"],
-            default=f"{default_horizon}h",
-        ) or f"{default_horizon}h"
+            key="ctrl_horizon",
+        ) or "24h"
         horizon = int(horizon_str.rstrip("h"))
-    with f4:
+    with f5:
         history_window = st.segmented_control(
             "Window",
             options=["48h", "96h", "168h"],
-            default=default_window,
-        ) or default_window
-    with f5:
-        scenario = st.segmented_control(
-            "Scenario",
-            options=["Normal", "+25% GPU Surge"],
-            default=default_scenario,
-        ) or default_scenario
+            key="ctrl_window",
+        ) or "96h"
 
-st.query_params["facility_id"] = facility_id
-st.query_params["model_id"] = model_id
-st.query_params["horizon"] = str(horizon)
-st.query_params["window"] = history_window
-st.query_params["scenario"] = scenario
+for _qp_k, _qp_v in (
+    ("facility_id", facility_id),
+    ("model_id", model_id),
+    ("horizon", str(horizon)),
+    ("window", history_window),
+    ("scenario", scenario),
+):
+    if st.query_params.get(_qp_k) != _qp_v:
+        st.query_params[_qp_k] = _qp_v
 
 # Load cached telemetry, apply what-if scenario, & compute forecast
 window_hours = int(history_window.rstrip("h"))
@@ -310,8 +325,8 @@ def _open_insights() -> None:
 if ask_clicked:
     _open_insights()
 
-tab_overview, tab_bench, tab_ingest, tab_ops = st.tabs(
-    ["Overview", "Model Benchmarks", "Telemetry validation", "Operations"]
+tab_overview, tab_predict, tab_bench, tab_ingest, tab_ops = st.tabs(
+    ["Overview", "Custom Predict", "Model Benchmarks", "Telemetry validation", "Operations"]
 )
 
 with tab_overview:
@@ -467,6 +482,87 @@ with tab_overview:
             )
             st.altair_chart(util_chart, use_container_width=True)
 
+with tab_predict:
+    with st.container(border=True):
+        st.markdown("#### Interactive Facility Load Predictor")
+        st.caption("Configure your facility parameters and click Run Prediction to forecast next 6–24h demand and peak-overload risk.")
+        p1, p2, p3 = st.columns(3)
+        with p1:
+            pred_it_kw = st.number_input("IT Load (kW)", min_value=100.0, max_value=600000.0, value=2500.0, step=100.0)
+            pred_pue = st.slider("Target PUE", min_value=1.05, max_value=2.00, value=1.28, step=0.01)
+        with p2:
+            pred_cpu = st.slider("CPU Utilization (%)", min_value=0, max_value=100, value=55)
+            pred_gpu = st.slider("GPU Utilization (%)", min_value=0, max_value=100, value=65)
+        with p3:
+            pred_cap_kw = st.number_input("Capacity Limit (kW)", min_value=100.0, max_value=700000.0, value=3800.0, step=100.0)
+            pred_model = st.segmented_control("Predictor Model", options=["Seasonal 24h", "Naive"], default="Seasonal 24h") or "Seasonal 24h"
+            pred_horizon_str = st.segmented_control("Predict Horizon", options=["6h", "12h", "24h"], default="24h") or "24h"
+            pred_horizon = int(pred_horizon_str.rstrip("h"))
+
+        run_pred_btn = st.button("Run Prediction", type="primary")
+
+    if run_pred_btn or "custom_pred_fc" in st.session_state:
+        if run_pred_btn:
+            custom_df, _ = load_synthetic_demo_telemetry(
+                facility_id="CUSTOM_FACILITY",
+                periods=72,
+                base_it_kw=float(pred_it_kw),
+                seed=7,
+            )
+            # Scale recent telemetry to match user's exact IT load, PUE, CPU & GPU inputs
+            scale_factor = float(pred_it_kw) / max(float(custom_df["it_power_kw"].iloc[-1]), 1.0)
+            custom_df["it_power_kw"] = custom_df["it_power_kw"] * scale_factor
+            custom_df["facility_power_kw"] = custom_df["it_power_kw"] * float(pred_pue)
+            custom_df["cooling_power_kw"] = custom_df["facility_power_kw"] - custom_df["it_power_kw"]
+            custom_df["cpu_utilization"] = float(pred_cpu)
+            custom_df["gpu_utilization"] = float(pred_gpu)
+            m_key = _MODEL_LABELS.get(pred_model, "seasonal_naive_24h")
+            c_fc = compute_local_forecast(custom_df, model_id=m_key, horizon=pred_horizon)
+            c_fc = attach_forecast_uncertainty_band(custom_df, c_fc)
+            st.session_state["custom_pred_hist"] = custom_df
+            st.session_state["custom_pred_fc"] = c_fc
+            st.session_state["custom_pred_cap"] = float(pred_cap_kw)
+            st.session_state["custom_pred_model"] = pred_model
+
+        c_hist = st.session_state["custom_pred_hist"]
+        c_fc = st.session_state["custom_pred_fc"]
+        c_cap = st.session_state["custom_pred_cap"]
+        c_mod = st.session_state["custom_pred_model"]
+
+        c_peak = float(c_fc["predicted_demand"].max())
+        c_upper = float(c_fc["upper_bound"].max())
+        c_now = float(c_hist["facility_power_kw"].iloc[-1])
+
+        if c_peak > c_cap:
+            st.error(f"[HIGH RISK] Predicted peak {c_peak:,.1f} kW exceeds your {c_cap:,.1f} kW capacity limit. Defer batch jobs or increase cooling reserve.")
+        elif c_upper > c_cap:
+            st.warning(f"[ELEVATED RISK] 90% upper bound ({c_upper:,.1f} kW) exceeds {c_cap:,.1f} kW limit. Monitor GPU power ramp.")
+        else:
+            st.success(f"[NOMINAL] Predicted peak {c_peak:,.1f} kW is safely below {c_cap:,.1f} kW limit ({c_cap - c_upper:,.1f} kW headroom).")
+
+        pm1, pm2, pm3 = st.columns(3)
+        pm1.metric("Current Facility Load", f"{c_now:,.1f} kW")
+        pm2.metric("Predicted Peak", f"{c_peak:,.1f} kW", f"{c_peak - c_now:+.1f} kW")
+        pm3.metric("90% Upper Bound", f"{c_upper:,.1f} kW", f"Limit: {c_cap:,.0f} kW")
+
+        with st.container(border=True):
+            st.markdown(f"#### Custom Prediction ({c_mod})")
+            p_plot = c_fc.copy()
+            p_plot["ts"] = pd.to_datetime(p_plot["target_timestamp"], utc=True)
+            p_band = alt.Chart(p_plot).mark_area(opacity=0.22, color="#FACC15").encode(
+                x=alt.X("ts:T", title="UTC Timestamp"),
+                y=alt.Y("lower_bound:Q", title="Power (kW)"),
+                y2="upper_bound:Q",
+            )
+            p_line = alt.Chart(p_plot).mark_line(color="#F97316", strokeWidth=2.4).encode(
+                x=alt.X("ts:T", title=None, axis=alt.Axis(grid=False, domainColor="#27272A", labelColor="#A1A1AA")),
+                y=alt.Y("predicted_demand:Q", title="Predicted Power (kW)", scale=alt.Scale(zero=False), axis=alt.Axis(gridColor="#27272A", domainColor="#27272A", labelColor="#A1A1AA", titleColor="#D4D4D8")),
+                tooltip=["ts:T", alt.Tooltip("predicted_demand:Q", title="Forecast (kW)", format=",.1f"), alt.Tooltip("upper_bound:Q", title="90% Upper", format=",.1f")],
+            )
+            p_rule = alt.Chart(pd.DataFrame([{"cap": c_cap}])).mark_rule(color="#EF4444", strokeDash=[6, 4], strokeWidth=1.6).encode(y="cap:Q")
+            st.altair_chart((p_band + p_line + p_rule).properties(height=280).configure_view(strokeWidth=0), use_container_width=True)
+            st.dataframe(c_fc[["target_timestamp", "horizon", "predicted_demand", "lower_bound", "upper_bound"]], use_container_width=True, hide_index=True)
+
 with tab_bench:
     bench_df, unc_df = _cached_benchmarks()
     if bench_df.empty:
@@ -542,7 +638,12 @@ with tab_ingest:
         with c_u2:
             declared_unit = st.segmented_control("Declared unit", options=["kW", "MW"], default="kW") or "kW"
         with c_u3:
-            src_tz = st.text_input("Source timezone", value="UTC")
+            tz_choice = st.selectbox(
+                "Source timezone",
+                options=["UTC", "Europe/Berlin", "America/Chicago", "America/New_York", "Asia/Kolkata", "Asia/Tokyo", "Custom..."],
+                index=0,
+            )
+            src_tz = st.text_input("Custom IANA timezone", value="UTC") if tz_choice == "Custom..." else tz_choice
 
         uploaded = st.file_uploader("Upload telemetry CSV", type=["csv"])
         if uploaded is not None:
@@ -578,6 +679,14 @@ with tab_ingest:
                         st.warning("; ".join(warns))
                     if errs:
                         st.error("; ".join(errs))
+                    if len(acc) >= 2 and st.button("Predict on uploaded CSV"):
+                        up_fc = compute_local_forecast(
+                            acc.rename(columns={"facility_power_kw": "facility_power_kw"}),
+                            model_id=model_id,
+                            horizon=horizon,
+                        )
+                        up_fc = attach_forecast_uncertainty_band(acc, up_fc)
+                        st.dataframe(up_fc, use_container_width=True, hide_index=True)
                 except ValueError as exc:
                     st.error(f"Validation error: {exc}")
 
