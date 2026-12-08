@@ -11,6 +11,7 @@ from energicore.ui.data_helpers import (
     apply_workload_scenario,
     assess_peak_risk,
     attach_forecast_uncertainty_band,
+    compute_live_backtest_comparison,
     compute_local_forecast,
     load_real_benchmark_summary,
     load_synthetic_demo_telemetry,
@@ -100,6 +101,11 @@ def test_ui_data_helpers_synthetic_forecast_and_kpis() -> None:
     assert not bench_df.empty
     assert {"UCI LD2011_2014", "OPSD Germany", "EIA-930 ERCOT"}.issubset(set(bench_df["Dataset"]))
     assert not unc_df.empty
+
+    live_bt = compute_live_backtest_comparison(df, horizon=12)
+    assert len(live_bt) == 3
+    assert set(live_bt["Model"]) == {"seasonal_naive_24h", "moving_average_24h", "naive"}
+    assert (live_bt["WAPE (%)"] >= 0).all()
 
 
 def test_streamlit_app_renders_cleanly_in_offline_synthetic_mode() -> None:

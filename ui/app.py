@@ -23,6 +23,7 @@ importlib.reload(_ui_data_helpers)
 apply_workload_scenario = _ui_data_helpers.apply_workload_scenario
 assess_peak_risk = _ui_data_helpers.assess_peak_risk
 attach_forecast_uncertainty_band = _ui_data_helpers.attach_forecast_uncertainty_band
+compute_live_backtest_comparison = _ui_data_helpers.compute_live_backtest_comparison
 compute_local_forecast = _ui_data_helpers.compute_local_forecast
 load_real_benchmark_summary = _ui_data_helpers.load_real_benchmark_summary
 load_synthetic_demo_telemetry = _ui_data_helpers.load_synthetic_demo_telemetry
@@ -562,6 +563,28 @@ with tab_predict:
             st.dataframe(c_fc[["target_timestamp", "horizon", "predicted_demand", "lower_bound", "upper_bound"]], use_container_width=True, hide_index=True)
 
 with tab_bench:
+    live_bt = compute_live_backtest_comparison(tel_df, horizon=horizon)
+    if not live_bt.empty:
+        with st.container(border=True):
+            st.markdown(f"#### Live Backtest Comparison ({fac_label} · {scenario} · {horizon}h holdout)")
+            st.caption("Evaluated dynamically on the last horizon window of the active telemetry stream — changes live with Facility, Scenario, Horizon, and Refresh.")
+            lb_c1, lb_c2 = st.columns([1.4, 1.0])
+            with lb_c1:
+                live_chart = (
+                    alt.Chart(live_bt)
+                    .mark_bar(cornerRadiusEnd=4, color="#F97316")
+                    .encode(
+                        x=alt.X("wape_pct:Q", title="WAPE (%)", axis=alt.Axis(gridColor="#27272A", domainColor="#27272A", labelColor="#A1A1AA", titleColor="#D4D4D8")),
+                        y=alt.Y("Model:N", sort=alt.EncodingSortField(field="wape_pct", order="ascending"), title=None, axis=alt.Axis(labelColor="#E4E4E7", domainColor="#27272A")),
+                        tooltip=["Model:N", "MAE (kW):Q", "RMSE (kW):Q", "WAPE (%):Q"],
+                    )
+                    .properties(height=150)
+                    .configure_view(strokeWidth=0)
+                )
+                st.altair_chart(live_chart, use_container_width=True)
+            with lb_c2:
+                st.dataframe(live_bt[["Model", "MAE (kW)", "RMSE (kW)", "WAPE (%)"]], use_container_width=True, hide_index=True)
+
     bench_df, unc_df = _cached_benchmarks()
     if bench_df.empty:
         st.info("No saved benchmark reports found under `reports/`.")
@@ -592,12 +615,13 @@ with tab_bench:
         with st.container(border=True):
             st.markdown("#### WAPE (%) Comparison Across Models & Real Datasets (Lower is Better)")
             bar_df = bench_df[bench_df["Model"].isin(["lightgbm_direct", "timesfm_2p5_200m", "seasonal_naive_24h", "seasonal_naive_168h"])].copy()
+            bar_df["wape_pct"] = bar_df["WAPE (%)"]
             bar_chart = (
                 alt.Chart(bar_df)
                 .mark_bar(cornerRadiusEnd=4)
                 .encode(
-                    x=alt.X("WAPE (%):Q", title="WAPE (%)", axis=alt.Axis(gridColor="#27272A", domainColor="#27272A", labelColor="#A1A1AA", titleColor="#D4D4D8")),
-                    y=alt.Y("Model:N", sort="-x", title=None, axis=alt.Axis(labelColor="#E4E4E7", domainColor="#27272A")),
+                    x=alt.X("wape_pct:Q", title="WAPE (%)", axis=alt.Axis(gridColor="#27272A", domainColor="#27272A", labelColor="#A1A1AA", titleColor="#D4D4D8")),
+                    y=alt.Y("Model:N", sort=alt.EncodingSortField(field="wape_pct", op="mean", order="ascending"), title=None, axis=alt.Axis(labelColor="#E4E4E7", domainColor="#27272A")),
                     color=alt.Color(
                         "Dataset:N",
                         scale=alt.Scale(

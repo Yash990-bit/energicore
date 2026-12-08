@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from energicore.forecasting.naive import NaiveForecaster
@@ -336,3 +337,38 @@ def load_real_benchmark_summary(project_root: Path | None = None) -> tuple[pd.Da
 
     unc_df = pd.DataFrame(unc_rows)
     return bench_df, unc_df
+
+
+def compute_live_backtest_comparison(df: pd.DataFrame, horizon: int = 24) -> pd.DataFrame:
+    """Run a live holdout backtest on the active telemetry slice across baseline models."""
+    work = df.sort_values("timestamp").reset_index(drop=True)
+    if len(work) < horizon + 24:
+        return pd.DataFrame()
+
+    context = work.iloc[:-horizon].copy()
+    actual = work["facility_power_kw"].iloc[-horizon:].to_numpy(dtype=float)
+    denom = max(float(np.abs(actual).sum()), 1e-6)
+
+    preds_by_model: dict[str, np.ndarray] = {
+        "seasonal_naive_24h": compute_local_forecast(context, model_id="seasonal_naive_24h", horizon=horizon)["predicted_demand"].to_numpy(dtype=float),
+        "moving_average_24h": np.full(horizon, float(context["facility_power_kw"].tail(24).mean()), dtype=float),
+        "naive": compute_local_forecast(context, model_id="naive", horizon=horizon)["predicted_demand"].to_numpy(dtype=float),
+    }
+
+    rows: list[dict[str, Any]] = []
+    for model_name, pred in preds_by_model.items():
+        err = actual - pred
+        mae = float(np.mean(np.abs(err)))
+        rmse = float(np.sqrt(np.mean(err ** 2)))
+        wape = float(100.0 * np.sum(np.abs(err)) / denom)
+        rows.append(
+            {
+                "Model": model_name,
+                "MAE (kW)": round(mae, 2),
+                "RMSE (kW)": round(rmse, 2),
+                "WAPE (%)": round(wape, 2),
+                "wape_pct": round(wape, 2),
+            }
+        )
+
+    return pd.DataFrame(rows).sort_values("wape_pct").reset_index(drop=True)
